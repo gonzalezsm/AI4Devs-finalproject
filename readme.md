@@ -25,15 +25,11 @@ Semillero de Investigación e Innovación de Prosoft
 
 Semillero de investigación e innovación: un espacio interno de la organización donde se publican temas que vale la pena investigar y que aún no tienen responsables. Los líderes registran iniciativas con la ayuda de un asistente de IA generativa que, mediante un chat, precisa el alcance, investiga el tema y redacta un borrador con título, descripción, objetivos, entregables y fuentes. Cualquier colaborador puede explorar las iniciativas y postularse por su cuenta o junto con otras personas de la organización; los líderes aprueban o rechazan las postulaciones y asignan un plazo estimado. Al finalizar, los resultados quedan en un histórico consultable para que otros equipos valoren su adopción.
 
-### **0.4. URL del proyecto:**
+### **0.4. URL del prototipo:**
 
-> Puede ser pública o privada, en cuyo caso deberás compartir los accesos de manera segura. Puedes enviarlos a [alvaro@lidr.co](mailto:alvaro@lidr.co) usando algún servicio como [onetimesecret](https://onetimesecret.com/).
-
-Aún no hay URL pública del proyecto, pero se puede acceder al prototipo preliminar en: [Semillero · MiCompañía](https://semillero-micompania-lab.frilleddock16.chatgpt.site/).
+Se puede acceder al prototipo preliminar en: [Semillero · MiCompañía](https://semillero-micompania-lab.frilleddock16.chatgpt.site/).
 
 ### 0.5. URL o archivo comprimido del repositorio
-
-> Puedes tenerlo alojado en público o en privado, en cuyo caso deberás compartir los accesos de manera segura. Puedes enviarlos a [alvaro@lidr.co](mailto:alvaro@lidr.co) usando algún servicio como [onetimesecret](https://onetimesecret.com/). También puedes compartir por correo un archivo zip con el contenido
 
 https://github.com/gonzalezsm/AI4Devs-finalproject
 
@@ -41,11 +37,7 @@ https://github.com/gonzalezsm/AI4Devs-finalproject
 
 ## 1. Descripción general del producto
 
-> Describe en detalle los siguientes aspectos del producto:
-
 ### **1.1. Objetivo:**
-
-> Propósito del producto. Qué valor aporta, qué soluciona, y para quién.
 
 **Propósito.** Canalizar y dar seguimiento a las ideas de investigación e innovación de la organización, conectando los temas que merecen ser explorados con las personas dispuestas a trabajarlos.
 
@@ -69,8 +61,6 @@ https://github.com/gonzalezsm/AI4Devs-finalproject
 - **Colaboradores de la organización:** exploran el panel de iniciativas, se postulan y consultan los resultados de iniciativas finalizadas.
 
 ### **1.2. Características y funcionalidades principales:**
-
-> Enumera y describe las características y funcionalidades específicas que tiene el producto para satisfacer las necesidades identificadas.
 
 | Funcionalidad | Quién puede usarla |
 |---|---|
@@ -119,14 +109,11 @@ https://github.com/gonzalezsm/AI4Devs-finalproject
 
 ### **1.3. Diseño y experiencia de usuario:**
 
-> Proporciona imágenes y/o videotutorial mostrando la experiencia del usuario desde que aterriza en la aplicación, pasando por todas las funcionalidades principales.
-
 En esta fase se ha definido un **prototipo preliminar** que sirve como referencia de la experiencia de usuario esperada (estilo visual, navegación e interacciones principales): [Semillero · MiCompañía](https://semillero-micompania-lab.frilleddock16.chatgpt.site/).
 
 El prototipo es conceptual y no está conectado a datos reales. La experiencia final se documentará con imágenes o un videotutorial cuando la aplicación esté implementada.
 
 ### **1.4. Instrucciones de instalación:**
-> Documenta de manera precisa las instrucciones para instalar y poner en marcha el proyecto en local (librerías, backend, frontend, servidor, base de datos, migraciones y semillas de datos, etc.)
 
 Aún no existe esta información.
 
@@ -135,7 +122,6 @@ Aún no existe esta información.
 ## 2. Arquitectura del Sistema
 
 ### **2.1. Diagrama de arquitectura:**
-> Usa el formato que consideres más adecuado para representar los componentes principales de la aplicación y las tecnologías utilizadas. Explica si sigue algún patrón predefinido, justifica por qué se ha elegido esta arquitectura, y destaca los beneficios principales que aportan al proyecto y justifican su uso, así como sacrificios o déficits que implica.
 
 ```mermaid
 flowchart LR
@@ -195,8 +181,6 @@ flowchart LR
 
 ### **2.2. Descripción de componentes principales:**
 
-> Describe los componentes más importantes, incluyendo la tecnología utilizada
-
 | Componente | Responsabilidad | Tecnología |
 |---|---|---|
 | **Semillero.Web** | Presentación: páginas y componentes del panel, detalle, registro asistido (chat y borrador), postulaciones y administración. Autenticación OIDC, políticas de autorización en la UI y composición de dependencias (DI). | Blazor Web App .NET 11 (Interactive Server), Radzen.Blazor con tema propio basado en el prototipo, Microsoft.Identity.Web |
@@ -209,8 +193,6 @@ flowchart LR
 | **Integración futura** | Publicar en Teams las iniciativas que pasan a En selección y notificar a líderes y postulantes. Fuera del alcance del MVP: en el MVP el publicador es un no-op. | Patrón Outbox + flujos de Power Automate (Premium) con disparador HTTP |
 
 ### **2.3. Descripción de alto nivel del proyecto y estructura de ficheros**
-
-> Representa la estructura del proyecto y explica brevemente el propósito de las carpetas principales, así como si obedece a algún patrón o arquitectura específica.
 
 El repositorio contiene una sola solución .NET con la **arquitectura en capas** de [ADR-0002](docs/adr/adr-0002-arquitectura-en-capas.md) (Domain, Application, Infrastructure y Web), que se despliega como un único contenedor ([ADR-0001](docs/adr/adr-0001-monolito-blazor-interactive-server.md)). Dentro de cada capa, el código se agrupa **por funcionalidad** (iniciativas, postulaciones, asistente) en lugar de por tipo técnico, para que cada caso de uso se encuentre en un solo lugar. Los nombres del negocio están en español (lenguaje ubicuo) y las convenciones técnicas de .NET conservan su nombre en inglés (`Components`, `Migrations`, `DependencyInjection`).
 
@@ -352,8 +334,6 @@ Principios de la estructura:
 
 ### **2.4. Infraestructura y despliegue**
 
-> Detalla la infraestructura del proyecto, incluyendo un diagrama en el formato que creas conveniente, y explica el proceso de despliegue que se sigue
-
 ```mermaid
 flowchart LR
     DEV["Desarrollador"] -- "push / merge a main" --> GH["GitHub<br/>repositorio"]
@@ -409,8 +389,6 @@ flowchart LR
 
 ### **2.5. Seguridad**
 
-> Enumera y describe las prácticas de seguridad principales que se han implementado en el proyecto, añadiendo ejemplos si procede
-
 1. **Autenticación delegada en Microsoft Entra ID.** La aplicación no administra usuarios ni contraseñas. Solo entran cuentas del tenant de la organización (single tenant) y se heredan MFA y Acceso Condicional ([ADR-0003](docs/adr/adr-0003-autenticacion-entra-id-roles.md)).
 
 2. **Autorización por rol de aplicación, aplicada en dos capas.** El rol `Lider` se asigna a un grupo de seguridad de Entra y llega en el claim `roles`; cualquier otro usuario autenticado es colaborador. La política se aplica en la UI y se revalida en Application, para que un componente mal protegido no exponga una operación de líder.
@@ -463,19 +441,11 @@ flowchart LR
 
 10. **Evolución de red.** En el MVP la base de datos usa un endpoint público protegido por identidad y firewall. Se prevé migrar a VNet y *private endpoint* cuando el uso lo justifique.
 
-### **2.6. Tests**
-
-> Describe brevemente algunos de los tests realizados
-
-En esta fase no se han implementado pruebas de ningún tipo.
-
 ---
 
 ## 3. Modelo de Datos
 
 ### **3.1. Diagrama del modelo de datos:**
-
-> Recomendamos usar mermaid para el modelo de datos, y utilizar todos los parámetros que permite la sintaxis para dar el máximo detalle, por ejemplo las claves primarias y foráneas.
 
 Propuesta de modelo relacional para Azure SQL con EF Core ([ADR-0005](docs/adr/adr-0005-azure-sql-identidad-administrada.md)), derivada de las historias de usuario HU-01, HU-02 y HU-03 y de las funcionalidades de la sección 1.2.
 
@@ -593,8 +563,6 @@ erDiagram
 
 
 ### **3.2. Descripción de entidades principales:**
-
-> Recuerda incluir el máximo detalle de cada entidad, como el nombre y tipo de cada atributo, descripción breve si procede, claves primarias y foráneas, relaciones y tipo de relación, restricciones (unique, not null…), etc.
 
 Las entidades se describen tal como quedan en Azure SQL y en el diagrama de la sección 3.1. Convenciones comunes:
 
@@ -782,17 +750,7 @@ Algunas reglas abarcan varias filas o agregados y no se pueden expresar con rest
 
 ---
 
-## 4. Especificación de la API
-
-> Si tu backend se comunica a través de API, describe los endpoints principales (máximo 3) en formato OpenAPI. Opcionalmente puedes añadir un ejemplo de petición y de respuesta para mayor claridad
-
-No aplica para este proyecto
-
----
-
-## 5. Historias de Usuario
-
-> Documenta 3 de las historias de usuario principales utilizadas durante el desarrollo, teniendo en cuenta las buenas prácticas de producto al respecto.
+## 4. Historias de Usuario
 
 **Reglas transversales.** Todas las historias requieren una sesión iniciada con Microsoft Entra ID; un usuario no autenticado es redirigido al inicio de sesión. El rol `Lider` se obtiene del claim `roles` y la autorización se valida tanto en la interfaz como en la capa Application ([ADR-0003](docs/adr/adr-0003-autenticacion-entra-id-roles.md)). Ciclo de vida de una iniciativa:
 
@@ -1062,9 +1020,7 @@ Escenario: Acceso sin sesión
 
 ---
 
-## 6. Tickets de Trabajo
-
-> Documenta 3 de los tickets de trabajo principales del desarrollo, uno de backend, uno de frontend, y uno de bases de datos. Da todo el detalle requerido para desarrollar la tarea de inicio a fin teniendo en cuenta las buenas prácticas al respecto. 
+## 5. Tickets de Trabajo
 
 Los siguientes tickets son propuestas para desglosar la HU-01 en futuras sub-issues; todavía no son issues de GitHub. La solución y las rutas de código indicadas en la sección 2.3 son propuestas, no una implementación existente.
 
@@ -1152,10 +1108,3 @@ Los siguientes tickets son propuestas para desglosar la HU-01 en futuras sub-iss
 **Dependencias y referencias.** Acordar con el Ticket 2 los DTO, errores por campo y contrato de actualización del borrador; puede desarrollarse con dobles mientras se implementa el backend. [HU-01](#5-historias-de-usuario), [ADR-0001](docs/adr/adr-0001-monolito-blazor-interactive-server.md), [ADR-0003](docs/adr/adr-0003-autenticacion-entra-id-roles.md), [ADR-0006](docs/adr/adr-0006-asistente-ia-foundry-agent-framework.md) y [ADR-0009](docs/adr/adr-0009-libreria-componentes-ui-radzen-blazor.md).
 
 ---
-
-## 7. Pull Requests
-
-> Documenta 3 de las Pull Requests realizadas durante la ejecución del proyecto
-
-En esta fase no se han realizado Pull Requests, ya que el proyecto se encuentra en desarrollo inicial. 
-

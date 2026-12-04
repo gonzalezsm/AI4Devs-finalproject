@@ -103,8 +103,8 @@ Semillero de investigación e innovación: un espacio interno de la organizació
 **4. Panel de iniciativas (cualquier colaborador)**
 
 - Vista general de las iniciativas agrupadas por estado:
-  - **Pendiente:** registrada y abierta, aún sin postulaciones en evaluación.
-  - **En selección:** con postulaciones en revisión por parte de los líderes.
+  - **Pendiente:** registrada pero aún no publicada; solo la ven los líderes.
+  - **En selección:** convocatoria abierta; recibe postulaciones y los líderes las revisan.
   - **En curso:** asignada a una persona o equipo y en ejecución.
   - **Finalizada:** completada; sus resultados quedan en el histórico.
 - El histórico de iniciativas finalizadas permite a otros equipos consultar los resultados y valorar su adopción.
@@ -117,6 +117,10 @@ Semillero de investigación e innovación: un espacio interno de la organizació
 ### **1.3. Diseño y experiencia de usuario:**
 
 > Proporciona imágenes y/o videotutorial mostrando la experiencia del usuario desde que aterriza en la aplicación, pasando por todas las funcionalidades principales.
+
+En esta fase se ha definido un **prototipo preliminar** que sirve como referencia de la experiencia de usuario esperada (estilo visual, navegación e interacciones principales): [Semillero · MiCompañía](https://semillero-micompania-lab.frilleddock16.chatgpt.site/).
+
+El prototipo es conceptual y no está conectado a datos reales. La experiencia final se documentará con imágenes o un videotutorial cuando la aplicación esté implementada.
 
 ### **1.4. Instrucciones de instalación:**
 > Documenta de manera precisa las instrucciones para instalar y poner en marcha el proyecto en local (librerías, backend, frontend, servidor, base de datos, migraciones y semillas de datos, etc.)
@@ -345,11 +349,270 @@ flowchart LR
 
 > Documenta 3 de las historias de usuario principales utilizadas durante el desarrollo, teniendo en cuenta las buenas prácticas de producto al respecto.
 
+**Reglas transversales.** Todas las historias requieren una sesión iniciada con Microsoft Entra ID; un usuario no autenticado es redirigido al inicio de sesión. El rol `Lider` se obtiene del claim `roles` y la autorización se valida tanto en la interfaz como en la capa Application ([ADR-0003](docs/adr/adr-0003-autenticacion-entra-id-roles.md)). Ciclo de vida de una iniciativa:
+
+```mermaid
+stateDiagram-v2
+    [*] --> Pendiente: Líder registra
+    Pendiente --> EnSeleccion: Líder abre convocatoria
+    EnSeleccion --> EnCurso: Líder aprueba y asigna
+    EnCurso --> Finalizada: Líder registra resultados
+    Finalizada --> [*]
+    state "En selección" as EnSeleccion
+    state "En curso" as EnCurso
+```
+
 **Historia de Usuario 1**
+
+**HU-01 · Registrar una iniciativa asistida por IA** · Prioridad: Must · Rol: Líder
+
+> **Como** líder del semillero,
+> **quiero** describir una idea en un chat y que la IA me proponga un borrador bien redactado y fundamentado,
+> **para** registrar iniciativas claras y acotadas en menos tiempo.
+
+*Reglas de negocio*
+
+- Solo los usuarios con el rol `Lider` pueden registrar iniciativas.
+- El borrador contiene: **título**, **descripción**, **objetivos**, **entregables esperados** y **fuentes de consulta**.
+- Son obligatorios el título (máx. 150 caracteres), la descripción, al menos un objetivo y al menos un entregable. Las fuentes son opcionales, pero cada una debe ser una URL válida `http` o `https`.
+- La IA propone y la persona decide: nada se guarda sin la confirmación explícita del líder, que puede editar cualquier campo del borrador.
+- Toda iniciativa nueva se guarda en estado **Pendiente**, con un código único legible (p. ej. `SEM-012`), el líder como autor y la fecha de registro. No se publica: solo la ven los líderes.
+- La conversación con el asistente es efímera; solo se persiste la iniciativa final ([ADR-0006](docs/adr/adr-0006-asistente-ia-foundry-agent-framework.md)).
+
+*Criterios de aceptación*
+
+```gherkin
+Escenario: Inicio de la conversación con el asistente
+  Dado que soy un usuario autenticado con el rol "Lider"
+  Cuando selecciono "Nueva iniciativa"
+  Entonces se abre el asistente con el chat a la izquierda y el borrador vacío a la derecha
+  Y la IA me saluda y me invita a describir mi idea y, si los tengo, los entregables esperados y enlaces de referencia
+
+Escenario: La IA precisa una idea amplia o ambigua
+  Dado que inicié el asistente
+  Cuando describo una idea demasiado amplia, por ejemplo "investigar inteligencia artificial"
+  Entonces la IA responde con preguntas para acotar el alcance, el público objetivo o los resultados esperados
+  Y no genera el borrador hasta contar con información suficiente
+
+Escenario: Generación del borrador
+  Dado que la IA cuenta con información suficiente sobre la idea
+  Cuando termina de investigar el tema
+  Entonces muestra su respuesta de forma progresiva (streaming)
+  Y completa el borrador con título, descripción, objetivos, entregables y fuentes de consulta con enlaces
+  Y todos los campos del borrador quedan editables
+
+Escenario: Ajuste del borrador mediante el chat
+  Dado que existe un borrador generado
+  Cuando pido a la IA un cambio, por ejemplo "agrega un entregable de prueba de concepto"
+  Entonces la IA actualiza el borrador conservando las ediciones que hice manualmente en los demás campos
+
+Escenario: Guardado de la versión final
+  Dado que revisé el borrador y los campos obligatorios son válidos
+  Cuando selecciono "Guardar iniciativa"
+  Entonces la iniciativa se registra en estado "Pendiente" con un código único, mi usuario como autor y la fecha actual
+  Y veo un mensaje de confirmación y el detalle de la nueva iniciativa
+  Y la iniciativa no es visible para los colaboradores
+
+Escenario: Validación de campos obligatorios
+  Dado que el borrador no tiene título o no tiene al menos un objetivo y un entregable
+  Cuando selecciono "Guardar iniciativa"
+  Entonces la iniciativa no se guarda
+  Y se señalan los campos incompletos con un mensaje que indica cómo corregirlos
+
+Escenario: Fuente de consulta con formato inválido
+  Dado que una fuente de consulta no es una URL http o https válida
+  Cuando intento guardar la iniciativa
+  Entonces la iniciativa no se guarda y se indica cuál fuente debe corregirse
+
+Escenario: Registro manual sin asistente
+  Dado que estoy en el asistente
+  Cuando selecciono "Prefiero redactarla manualmente"
+  Entonces se muestra el formulario vacío con las mismas validaciones y puedo guardar la iniciativa sin usar la IA
+
+Escenario: Asistente no disponible
+  Dado que el agente de IA no responde o devuelve un error
+  Cuando envío un mensaje en el chat
+  Entonces veo un aviso de que el asistente no está disponible
+  Y conservo el contenido del borrador y puedo continuar de forma manual
+
+Escenario: Cancelación con cambios sin guardar
+  Dado que el borrador tiene contenido sin guardar
+  Cuando selecciono "Cancelar" o cierro el asistente
+  Entonces se me pide confirmar que deseo descartar los cambios
+
+Escenario: Un colaborador intenta registrar una iniciativa
+  Dado que soy un usuario autenticado sin el rol "Lider"
+  Cuando visito el panel
+  Entonces no veo la opción "Nueva iniciativa"
+  Y si accedo directamente a la ruta de registro recibo un mensaje de acceso denegado
+```
 
 **Historia de Usuario 2**
 
+**HU-02 · Postular a uno o más miembros a una iniciativa** · Prioridad: Must · Rol: Colaborador (cualquier persona autenticada)
+
+> **Como** colaborador de la organización,
+> **quiero** postularme a una iniciativa de forma individual o junto con otros compañeros,
+> **para** participar en temas de investigación que me interesan.
+
+*Reglas de negocio*
+
+- Solo se aceptan postulaciones a iniciativas en estado **En selección**.
+- La persona que postula siempre forma parte de la postulación.
+- Modalidades:
+  - **Individual:** un solo miembro, quien postula.
+  - **En equipo:** de 2 a 3 miembros en total, incluida quien postula.
+- Los compañeros se eligen con un buscador de personas sobre Microsoft Graph (permiso delegado `User.ReadBasic.All`). Solo aparecen cuentas miembro del tenant, no invitados. De cada miembro se guardan únicamente su ObjectId y su nombre visible ([ADR-0003](docs/adr/adr-0003-autenticacion-entra-id-roles.md)).
+- La motivación es obligatoria (máx. 1 000 caracteres).
+- Una persona no puede figurar en más de una postulación **Por revisar** de la misma iniciativa, ni como solicitante ni como miembro de un equipo.
+- La postulación se crea en estado **Por revisar**, con fecha y solicitante. Su registro genera el evento `PostulacionRegistrada` en el Outbox, en la misma transacción. Con ese evento, un flujo de Power Automate futuro notificará a los líderes y enviará la confirmación a los miembros ([ADR-0007](docs/adr/adr-0007-integracion-power-automate-outbox.md)).
+
+*Criterios de aceptación*
+
+```gherkin
+Escenario: Postulación individual
+  Dado que soy un usuario autenticado
+  Y consulto el detalle de una iniciativa en estado "En selección"
+  Cuando selecciono "Quiero participar", elijo la modalidad "Individual", escribo mi motivación y confirmo
+  Entonces se registra una postulación "Por revisar" con mi usuario como único miembro
+  Y veo un mensaje de confirmación
+  Y el contador de postulaciones de la iniciativa aumenta en uno
+
+Escenario: Postulación en equipo
+  Dado que estoy postulando a una iniciativa en estado "En selección"
+  Y elegí la modalidad "En equipo"
+  Cuando busco y agrego a uno o dos compañeros, escribo la motivación y confirmo
+  Entonces se registra una postulación "Por revisar" cuyos miembros somos yo y los compañeros seleccionados
+  Y se guarda el ObjectId y el nombre visible de cada miembro
+
+Escenario: Búsqueda de compañeros en el directorio
+  Dado que estoy agregando miembros a una postulación en equipo
+  Cuando escribo al menos 2 caracteres del nombre o el correo de una persona
+  Entonces veo sugerencias con el nombre y el correo de personas miembro de la organización
+  Y no aparecen cuentas de invitados ni personas que ya agregué
+
+Escenario: Límite de miembros del equipo
+  Dado que mi equipo ya tiene 3 miembros, incluido yo
+  Cuando intento agregar otro compañero
+  Entonces el buscador queda deshabilitado y se indica que el máximo es de 3 miembros
+
+Escenario: Equipo sin compañeros
+  Dado que elegí la modalidad "En equipo" y no agregué a ningún compañero
+  Cuando intento confirmar la postulación
+  Entonces la postulación no se registra y se me pide agregar al menos un compañero o cambiar a "Individual"
+
+Escenario: Motivación faltante
+  Dado que no escribí la motivación
+  Cuando intento confirmar la postulación
+  Entonces la postulación no se registra y se señala el campo obligatorio
+
+Escenario: Persona con una postulación activa en la misma iniciativa
+  Dado que un compañero ya figura en una postulación "Por revisar" de esta iniciativa
+  Cuando intento confirmar una postulación que lo incluye
+  Entonces la postulación no se registra
+  Y se indica qué persona ya está postulada
+
+Escenario: Iniciativa que no acepta postulaciones
+  Dado que la iniciativa está en estado "En curso" o "Finalizada"
+  Cuando consulto su detalle
+  Entonces no veo la opción "Quiero participar"
+
+Escenario: La iniciativa cambia de estado mientras postulo
+  Dado que abrí el formulario de postulación de una iniciativa "En selección"
+  Y un líder la asignó antes de que yo confirmara
+  Cuando confirmo la postulación
+  Entonces la postulación no se registra
+  Y se me informa que la iniciativa ya no acepta postulaciones
+
+Escenario: Directorio no disponible
+  Dado que Microsoft Graph no responde
+  Cuando busco compañeros para mi equipo
+  Entonces veo un aviso de que la búsqueda no está disponible por el momento
+  Y puedo reintentar o postularme de forma individual
+
+Escenario: Registro del evento de integración
+  Dado que una postulación se registró correctamente
+  Entonces existe en el Outbox un evento "PostulacionRegistrada" con identificador único, la iniciativa y los miembros
+  Y fue guardado en la misma transacción que la postulación
+```
+
 **Historia de Usuario 3**
+
+**HU-03 · Visualizar las iniciativas por estado** · Prioridad: Must · Rol: Colaborador y Líder
+
+> **Como** persona de la organización,
+> **quiero** ver en un panel las iniciativas agrupadas por estado,
+> **para** descubrir convocatorias abiertas, seguir las iniciativas en curso y consultar los resultados de las finalizadas.
+
+*Reglas de negocio*
+
+- Visibilidad por rol:
+  - **Colaboradores:** ven las iniciativas **En selección**, **En curso** y **Finalizada**.
+  - **Líderes:** ven además las **Pendiente**.
+- Cada estado muestra un contador y se identifica con una etiqueta de color: Pendiente en ocre, En selección en lavanda, En curso en azul y Finalizada en verde ([ADR-0009](docs/adr/adr-0009-libreria-componentes-ui-radzen-blazor.md)).
+- Datos de cada tarjeta:
+  - Siempre: código, título, resumen de la descripción y estado.
+  - **En selección:** número de postulaciones.
+  - **En curso:** persona o equipo asignado y fecha estimada de entrega.
+  - **Finalizada:** fecha de finalización y acceso a los resultados.
+- El detalle de las postulaciones (miembros y motivación) solo lo ven los líderes; los colaboradores ven únicamente cuántas hay.
+- El orden predeterminado es por fecha de actualización, de la más reciente a la más antigua.
+
+*Criterios de aceptación*
+
+```gherkin
+Escenario: Panel para un colaborador
+  Dado que soy un usuario autenticado sin el rol "Lider"
+  Cuando ingreso al panel de iniciativas
+  Entonces veo contadores e iniciativas de los estados "En selección", "En curso" y "Finalizada"
+  Y no veo iniciativas en estado "Pendiente"
+
+Escenario: Panel para un líder
+  Dado que soy un usuario autenticado con el rol "Lider"
+  Cuando ingreso al panel de iniciativas
+  Entonces veo contadores e iniciativas de los cuatro estados, incluido "Pendiente"
+
+Escenario: Filtrar por estado
+  Dado que estoy en el panel
+  Cuando selecciono el contador o la pestaña de un estado
+  Entonces solo se muestran las iniciativas de ese estado
+  Y el filtro activo queda resaltado
+
+Escenario: Buscar iniciativas
+  Dado que estoy en el panel
+  Cuando escribo un texto en el buscador
+  Entonces se muestran las iniciativas cuyo código, título o descripción contienen ese texto, respetando el filtro de estado activo
+
+Escenario: Información de cada tarjeta según su estado
+  Dado que el panel muestra iniciativas
+  Entonces cada tarjeta muestra código, título, resumen y la etiqueta de color de su estado
+  Y las "En selección" muestran el número de postulaciones
+  Y las "En curso" muestran la persona o equipo asignado y la fecha estimada de entrega
+  Y las "Finalizada" muestran la fecha de finalización y el acceso a sus resultados
+
+Escenario: Consultar el detalle de una iniciativa
+  Dado que estoy en el panel
+  Cuando selecciono una iniciativa
+  Entonces se abre un panel lateral con su descripción, objetivos, entregables y fuentes de consulta
+  Y si está "En selección" veo la opción "Quiero participar"
+  Y si está "Finalizada" veo sus resultados para valorar su adopción
+
+Escenario: Privacidad de las postulaciones
+  Dado que soy un colaborador y consulto una iniciativa "En selección"
+  Cuando reviso su detalle
+  Entonces veo el número de postulaciones pero no sus miembros ni su motivación
+
+Escenario: Sin resultados
+  Dado que ninguna iniciativa coincide con el filtro o la búsqueda
+  Cuando se actualiza el panel
+  Entonces veo un mensaje de estado vacío con la opción de limpiar los filtros
+
+Escenario: Acceso sin sesión
+  Dado que no he iniciado sesión
+  Cuando accedo a la URL del panel
+  Entonces soy redirigido al inicio de sesión de Microsoft Entra ID
+  Y tras autenticarme regreso al panel
+```
 
 ---
 

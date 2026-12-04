@@ -29,10 +29,13 @@ Semillero de investigación e innovación: un espacio interno de la organizació
 
 > Puede ser pública o privada, en cuyo caso deberás compartir los accesos de manera segura. Puedes enviarlos a [alvaro@lidr.co](mailto:alvaro@lidr.co) usando algún servicio como [onetimesecret](https://onetimesecret.com/).
 
+Aún no hay URL pública del proyecto, pero se puede acceder al prototipo preliminar en: [Semillero · MiCompañía](https://semillero-micompania-lab.frilleddock16.chatgpt.site/).
+
 ### 0.5. URL o archivo comprimido del repositorio
 
 > Puedes tenerlo alojado en público o en privado, en cuyo caso deberás compartir los accesos de manera segura. Puedes enviarlos a [alvaro@lidr.co](mailto:alvaro@lidr.co) usando algún servicio como [onetimesecret](https://onetimesecret.com/). También puedes compartir por correo un archivo zip con el contenido
 
+https://github.com/gonzalezsm/AI4Devs-finalproject
 
 ---
 
@@ -124,6 +127,8 @@ El prototipo es conceptual y no está conectado a datos reales. La experiencia f
 
 ### **1.4. Instrucciones de instalación:**
 > Documenta de manera precisa las instrucciones para instalar y poner en marcha el proyecto en local (librerías, backend, frontend, servidor, base de datos, migraciones y semillas de datos, etc.)
+
+Aún no existe esta información.
 
 ---
 
@@ -461,6 +466,8 @@ flowchart LR
 ### **2.6. Tests**
 
 > Describe brevemente algunos de los tests realizados
+
+En esta fase no se han implementado pruebas de ningún tipo.
 
 ---
 

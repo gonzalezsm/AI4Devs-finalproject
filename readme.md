@@ -1066,11 +1066,90 @@ Escenario: Acceso sin sesión
 
 > Documenta 3 de los tickets de trabajo principales del desarrollo, uno de backend, uno de frontend, y uno de bases de datos. Da todo el detalle requerido para desarrollar la tarea de inicio a fin teniendo en cuenta las buenas prácticas al respecto. 
 
-**Ticket 1**
+Los siguientes tickets son propuestas para desglosar la HU-01 en futuras sub-issues; todavía no son issues de GitHub. La solución y las rutas de código indicadas en la sección 2.3 son propuestas, no una implementación existente.
 
-**Ticket 2**
+### Ticket 1 · Base de datos: persistir iniciativas y su contenido
 
-**Ticket 3**
+**Historia:** HU-01 · **Capa:** Infrastructure / Azure SQL · **Prioridad:** Must.
+
+**Objetivo.** Crear el esquema y el mapeo de EF Core necesarios para guardar la versión final de una iniciativa, sus listas ordenadas y el registro inicial de su estado.
+
+**Alcance técnico**
+
+- Crear una migración EF Core para `Iniciativa`, `ObjetivoIniciativa`, `EntregableIniciativa`, `FuenteConsulta` y `CambioEstadoIniciativa`, conforme a las secciones 3.1 y 3.2: tipos, nulabilidad, claves, restricciones, índices, relaciones y eliminación en cascada de las tablas de contenido.
+- Crear la secuencia `SeqCodigoIniciativa` y garantizar que `Codigo` sea único, inmutable y tenga el formato `SEM-NNN`, con al menos tres dígitos. Los códigos deben ser únicos ante registros concurrentes; no se exige que sean consecutivos.
+- Mapear el estado inicial `Pendiente`, las fechas UTC, el ObjectId y nombre del autor, y `RowVersion` como token de concurrencia. Registrar el cambio inicial con estado anterior nulo y estado nuevo `Pendiente`.
+- Guardar la iniciativa, sus objetivos, entregables, fuentes y cambio de estado inicial en una misma transacción. Las fuentes son opcionales; el mínimo de un objetivo y un entregable es una invariante de Domain, no una restricción entre filas de SQL.
+- Implementar el adaptador de persistencia en Infrastructure para el contrato acordado con el Ticket 2. No guardar mensajes del chat ni borradores sin confirmar. El alta en `Pendiente` no genera los eventos de integración reservados para el paso a `EnSeleccion` y el registro de postulaciones.
+- Configurar Azure SQL y EF Core según el ADR-0005: autenticación Entra con identidad administrada en producción, credenciales de desarrollador en local y reintentos ante fallos transitorios. La migración se ejecuta por CI/CD con identidad DDL separada, nunca al arrancar la aplicación.
+
+**Criterios de aceptación**
+
+- [ ] La migración se aplica en una base de pruebas y crea el esquema, la secuencia y las restricciones descritas en el modelo; se puede revertir en ese entorno.
+- [ ] Al guardar una iniciativa válida se recuperan todos sus campos, el orden de objetivos, entregables y fuentes, y un único cambio inicial a `Pendiente`.
+- [ ] Registros concurrentes obtienen códigos distintos; la base rechaza códigos duplicados, órdenes duplicados dentro de una misma lista y fuentes con un prefijo distinto de `http://` o `https://`.
+- [ ] Si falla la escritura de una parte del agregado, no queda persistida una iniciativa parcial ni su cambio inicial. Las fuentes vacías se admiten.
+- [ ] No se almacenan la conversación ni datos de identidad distintos del ObjectId y nombre visible del autor; no se necesitan permisos DDL para la identidad de ejecución.
+
+**Verificación.** Pruebas de integración contra SQL Server/Azure SQL de pruebas para migración, restricciones, concurrencia, lectura y rollback transaccional. Verificar la validación completa de URL y las invariantes entre filas en el Ticket 2.
+
+**Dependencias y referencias.** Acordar con el Ticket 2 el modelo de dominio y el puerto de persistencia; ambos pueden avanzar en paralelo, pero la integración requiere los dos. [Modelo de datos](#3-modelo-de-datos), [ADR-0002](docs/adr/adr-0002-arquitectura-en-capas.md), [ADR-0005](docs/adr/adr-0005-azure-sql-identidad-administrada.md), [ADR-0006](docs/adr/adr-0006-asistente-ia-foundry-agent-framework.md) y [ADR-0007](docs/adr/adr-0007-integracion-power-automate-outbox.md).
+
+### Ticket 2 · Backend: registrar la iniciativa y conectar el asistente
+
+**Historia:** HU-01 · **Capas:** Domain, Application e Infrastructure · **Prioridad:** Must.
+
+**Objetivo.** Implementar el caso de uso de registro y el puerto del asistente para que un líder pueda generar, revisar y confirmar una iniciativa o redactarla manualmente.
+
+**Alcance técnico**
+
+- En Domain, modelar `Iniciativa` y sus invariantes: título y descripción obligatorios, título de hasta 150 caracteres, al menos un objetivo y un entregable, y estado inicial `Pendiente`. Respetar también los límites de los campos del modelo de datos.
+- En Application, definir los DTO y puertos de persistencia, usuario actual y asistente. Autorizar el rol `Lider` antes de iniciar o utilizar el asistente y antes de registrar; obtener el autor del usuario autenticado, no de campos enviados por la interfaz.
+- Validar las fuentes opcionales como URI absolutas bien formadas con esquema `http` o `https`. Registrar únicamente tras la confirmación explícita de la persona, tanto para borradores generados como manuales. Devolver código y datos necesarios para mostrar el detalle, o errores de validación asociados a los campos; no publicar la iniciativa ni hacerla accesible a colaboradores mientras esté pendiente.
+- Definir `IAsistenteIniciativas` para iniciar una conversación, enviar mensajes con respuesta en streaming y obtener el borrador estructurado. Coordinar con el Ticket 3 un contrato que incluya el borrador editado vigente y los campos modificados por el asistente, para no sobrescribir ediciones manuales en otros campos.
+- En Infrastructure, implementar el puerto con Microsoft Agent Framework y `AIProjectClient` contra el agente de Foundry, usando identidad administrada y sin claves de API. Versionar las instrucciones del agente: saludo, preguntas de precisión, investigación, generación del borrador y tratamiento de contenido externo como datos no confiables.
+- Validar la salida estructurada antes de entregarla a la interfaz; informar errores o indisponibilidad sin guardar ni perder el borrador. Mantener la conversación efímera y no enviar datos sensibles ni secretos a Foundry.
+
+**Criterios de aceptación**
+
+- [ ] Un líder puede iniciar el asistente, recibir respuestas progresivas y obtener un borrador estructurado con título, descripción, objetivos, entregables y fuentes; ante una idea ambigua el agente solicita precisión antes de generarlo.
+- [ ] Un colaborador no puede invocar el asistente ni registrar una iniciativa, incluso llamando directamente a Application.
+- [ ] Una confirmación válida, asistida o manual, crea una iniciativa `Pendiente` con código único, autor autenticado y fecha UTC; no crea una convocatoria ni permite que un colaborador consulte la iniciativa pendiente.
+- [ ] Un título vacío o de más de 150 caracteres, una descripción vacía, la ausencia de objetivos o entregables, o una URL inválida impiden guardar y producen errores identificables por campo. Una lista de fuentes vacía es válida.
+- [ ] Una salida del agente mal formada o un fallo de Foundry se comunica como error y permite continuar manualmente; ninguna respuesta del agente se persiste automáticamente.
+- [ ] Una solicitud de cambio al asistente conserva las ediciones manuales de los campos que no forman parte del cambio solicitado.
+
+**Verificación.** Pruebas unitarias de Domain y Application con dobles del usuario, repositorio y asistente para autorización, validaciones, guardado manual y asistido, errores y conservación de cambios; prueba de integración con el adaptador de persistencia del Ticket 1 y, en un entorno configurado, comprobación del streaming y de la salida estructurada de Foundry.
+
+**Dependencias y referencias.** Acordar contratos con los Tickets 1 y 3; la prueba de extremo a extremo requiere los tres. [HU-01](#5-historias-de-usuario), [ADR-0002](docs/adr/adr-0002-arquitectura-en-capas.md), [ADR-0003](docs/adr/adr-0003-autenticacion-entra-id-roles.md) y [ADR-0006](docs/adr/adr-0006-asistente-ia-foundry-agent-framework.md).
+
+### Ticket 3 · Frontend: chat y formulario de registro de iniciativas
+
+**Historia:** HU-01 · **Capa:** Web · **Prioridad:** Must.
+
+**Objetivo.** Construir la experiencia para que el líder converse con el asistente, revise o redacte la propuesta y decida si la guarda.
+
+**Alcance técnico**
+
+- Implementar en Blazor Interactive Server el diálogo de nueva iniciativa con chat a la izquierda y borrador editable a la derecha, siguiendo el prototipo y el tema propio de Radzen. El chat es un componente Razor propio; la interfaz llama a Application, sin acceso directo al `DbContext` ni API separada.
+- Restringir la opción y la ruta al rol `Lider`: ocultar «Nueva iniciativa» a colaboradores y mostrar acceso denegado ante un acceso directo. La autorización del servicio sigue siendo obligatoria.
+- Mostrar el saludo, respuestas en streaming y preguntas del asistente. Poblar los cinco campos del borrador desde la salida validada, mantenerlos editables y enviar al servicio la versión vigente para que los cambios solicitados por chat no sobrescriban otras ediciones manuales.
+- Ofrecer «Prefiero redactarla manualmente» con formulario vacío y las mismas validaciones. Mostrar errores junto a cada campo o fuente, conservar el contenido si el asistente falla y permitir continuar manualmente.
+- Guardar solo al seleccionar «Guardar iniciativa»; mostrar confirmación y detalle con el código al completarse. Ante error de guardado, informar y conservar el formulario. Pedir confirmación antes de cancelar o cerrar con cambios sin guardar.
+- Usar los diálogos y notificaciones de Radzen, navegación por teclado, etiquetas accesibles, contraste WCAG AA y respeto a `prefers-reduced-motion`.
+
+**Criterios de aceptación**
+
+- [ ] Un líder abre el asistente y ve el chat y un borrador inicialmente vacío; el saludo solicita la idea y ofrece añadir entregables y enlaces de referencia.
+- [ ] El texto llega progresivamente y el borrador generado es editable; al pedir un cambio por chat se conserva lo editado manualmente en los demás campos.
+- [ ] El formulario manual guarda sin utilizar IA. Si falta un campo obligatorio o una fuente es inválida, se identifica qué corregir y no se guarda.
+- [ ] Una confirmación válida muestra el código y detalle de la iniciativa creada; sin confirmación no se guarda nada. Cancelar o cerrar con cambios requiere confirmación para descartarlos.
+- [ ] Si el asistente falla, se muestra un aviso y el contenido permanece disponible para edición y registro manual. Si falla el guardado, se informa sin descartar el contenido.
+- [ ] El colaborador no ve la opción de registro y recibe acceso denegado en la ruta directa. El diálogo y sus controles son operables con teclado y mantienen el foco de forma apropiada.
+
+**Verificación.** Pruebas de componentes con dobles de Application para roles, streaming, validación, conservación de ediciones, errores, guardado y cancelación; recorrido manual con teclado y contraste. Integrar con los Tickets 1 y 2 para verificar el flujo completo.
+
+**Dependencias y referencias.** Acordar con el Ticket 2 los DTO, errores por campo y contrato de actualización del borrador; puede desarrollarse con dobles mientras se implementa el backend. [HU-01](#5-historias-de-usuario), [ADR-0001](docs/adr/adr-0001-monolito-blazor-interactive-server.md), [ADR-0003](docs/adr/adr-0003-autenticacion-entra-id-roles.md), [ADR-0006](docs/adr/adr-0006-asistente-ia-foundry-agent-framework.md) y [ADR-0009](docs/adr/adr-0009-libreria-componentes-ui-radzen-blazor.md).
 
 ---
 

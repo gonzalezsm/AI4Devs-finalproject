@@ -100,7 +100,7 @@ Tomando en cuenta todo lo anterior, procede a generar recomendaciones que facili
 **Prompt 2:**
 - Herramienta: GitHub Copilot
 - Modelo: Opus 5.5 High
-- Contexto avanzado: copilot-instructions.md
+- Contexto avanzado: copilot-instructions.md, agente "ADR Generator"
 
 ```
 Recopila toda la información de arquitectura y stack que hemos discutido y genera las ADRs correspondientes utilizando el agente "ADR Generator" e incluye en incluye en copilot-instructions.md una tabla con las ADRs creadas y una referencia de cuándo el agente debe utilizarlas (para obligar a que lea la ADR pertinente según la tarea a resolver).
@@ -156,7 +156,7 @@ Ahora, con la información recopilada hasta este momento completa las secciones 
 **Prompt 1:**
 - Herramienta: GitHub Copilot
 - Modelo: Opus 5.5 High
-- Contexto avanzado: copilot-instructions.md
+- Contexto avanzado: copilot-instructions.md, adrs versionadas en el repositorio
 
 ```
 considerando la arquitectura, diseño, capas definidas, genera la posible estructura de ficheros del repositorio, también considera que en "docs" se deben almacenar además de adrs, también el prd (product requirement document), un directorio "guides" con guías operativas y manuales de configuración y despliegue de servicios requeridos por la aplicación
@@ -230,7 +230,7 @@ considerando la arquitectura, diseño, capas definidas, genera la posible estruc
 **Prompt 1:**
 - Herramienta: GitHub Copilot
 - Modelo: Opus 5.5 High
-- Contexto avanzado: copilot-instructions.md
+- Contexto avanzado: copilot-instructions.md, adrs versionadas en el repositorio
 
 ```
 considerando las historias de usuario descritas en el readme del repositorio elabora una propuesta del modelo de datos de la aplicación y genera un diagrama en la sección 3.1 del readme.md
@@ -239,7 +239,7 @@ considerando las historias de usuario descritas en el readme del repositorio ela
 **Prompt 2:**
 - Herramienta: GitHub Copilot
 - Modelo: Opus 5.5 High
-- Contexto avanzado: copilot-instructions.md
+- Contexto avanzado: copilot-instructions.md, adrs versionadas en el repositorio
 
 ```
 completa la sección 3.2 del readme, considerando el modelo definido en 3.1 y las recomendaciones que describe 3.2
@@ -271,7 +271,7 @@ completa la sección 3.2 del readme, considerando el modelo definido en 3.1 y la
 **Prompt 1:**
 - Herramienta: GitHub Copilot
 - Modelo: Opus 5.5 High
-- Contexto avanzado: copilot-instructions.md
+- Contexto avanzado: copilot-instructions.md, adrs versionadas en el repositorio
 
 ```
 tomando en consideración el alcance funcional definido hasta ahora, completa la sección 5 del readme.md con las 3 historias de usuario que te menciono a continuación:
@@ -289,34 +289,14 @@ Redactalas usando el formato GIVEN-WHEN-THEN, contemplando detalles funcionales 
 **Prompt 1:**
 - Herramienta: GitHub Copilot
 - Modelo: Opus 5.5 High
-- Contexto avanzado: copilot-instructions.md
+- Contexto avanzado: copilot-instructions.md, adrs versionadas en el repositorio
 
-**Prompt 2:**
-- Herramienta: GitHub Copilot
-- Modelo: Opus 5.5 High
-- Contexto avanzado: copilot-instructions.md
-
-**Prompt 3:**
-- Herramienta: GitHub Copilot
-- Modelo: Opus 5.5 High
-- Contexto avanzado: copilot-instructions.md
+```
+toma como base la HU-01 descrita en el redme de este repositorio, modelo de datos, arquitectura y ADRs, genera 3 tickets (eventualmente sub issues de github para la historia) que ejemplifiquen 1 tarea en la capa de base de datos, otra del backend y una tercera que contemple frontend. Documentalas en la sección 6 del readme
+```
 
 ---
 
 ### 7. Pull Requests
 
-**Prompt 1:**
-- Herramienta: GitHub Copilot
-- Modelo: Opus 5.5 High
-- Contexto avanzado: copilot-instructions.md
-
-**Prompt 2:**
-- Herramienta: GitHub Copilot
-- Modelo: Opus 5.5 High
-- Contexto avanzado: copilot-instructions.md
-
-**Prompt 3:**
-- Herramienta: GitHub Copilot
-- Modelo: Opus 5.5 High
-- Contexto avanzado: copilot-instructions.md
-
+No aplica

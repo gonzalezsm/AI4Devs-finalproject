@@ -1,18 +1,18 @@
 ---
 title: "ADR-0004: Hosting en Azure Container Apps (plan de consumo) con escala a cero"
-status: "Accepted"
+status: "Superseded"
 date: "2026-12-04"
 authors: "gonzalezsm (responsable del proyecto)"
 tags: ["architecture", "decision", "hosting", "azure", "container-apps", "costos"]
 supersedes: ""
-superseded_by: ""
+superseded_by: "ADR-0010"
 ---
 
 # ADR-0004: Hosting en Azure Container Apps (plan de consumo) con escala a cero
 
 ## Status
 
-**Accepted**
+**Superseded** por [ADR-0010](./adr-0010-hosting-container-apps-replica-unica-sin-persistir-llaves.md): se mantiene Azure Container Apps con escala a cero, pero con una sola réplica y sin persistir las claves de Data Protection.
 
 ## Context
 

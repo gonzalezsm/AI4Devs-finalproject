@@ -17,6 +17,9 @@ Puedes añadir adicionalmente la conversación completa como link o archivo adju
 ## 1. Descripción general del producto
 
 **Prompt 1:**
+- Herramienta: ChatGPT
+- Modelo: GPT 6.1 Sol High
+- Contexto avanzado: memoria con conocimiento organizacional
 
 ```
 quiero crear una pequeña aplicación que funcione como semillero de temas de investigación e innovación que los distintos equipos de trabajo en mi organización requieren invertir tiempo pero no se han asignado a alguien. 
@@ -35,6 +38,9 @@ El formato esperado de salida debe incluir:
 ```
 
 **Prompt 2:**
+- Herramienta: ChatGPT
+- Modelo: GPT 6.1 Sol High
+- Contexto avanzado: memoria con conocimiento organizacional
 
 ```
 Construye un prototipo de una aplicación web para esta idea: "Semillero de Investigación e Innovación en MiCompañía":
@@ -55,6 +61,14 @@ Las funcionalidades mínimas a esperadas son:
 ```
 
 **Prompt 3:**
+- Herramienta: GitHub Copilot
+- Modelo: Opus 5.5 High
+- Contexto avanzado: copilot-instructions.md, se adjuntó documento con alcance funcional de la aplicación generado desde ChatGPT
+
+```
+El archivo readme.md contiene una plantilla con el fichero del proyecto que trabajaremos en este repositorio. Lo iremos completando por partes conforme maduremos la idea y su solución.
+Te adjunto un documento con el alcance funcional de la aplicación que estamos desarrollando, por favor, ayúdame a completar las secciones 0.3, 1.1 y 1.2 del readme.md con la información que contiene el documento adjunto.
+```
 
 ---
 
@@ -63,6 +77,9 @@ Las funcionalidades mínimas a esperadas son:
 Adjunto prompts que encapsulan varios aspectos de la arquitectura del sistema.
 
 **Prompt 1:**
+- Herramienta: GitHub Copilot
+- Modelo: Opus 5.5 High
+- Contexto avanzado: copilot-instructions.md
 
 ```
 Ahora, tengo estos deseables a nivel de arquitectura, pero aún no son finales, aún no escribas nada, estamos en análisis de arquitectura:
@@ -81,12 +98,18 @@ Tomando en cuenta todo lo anterior, procede a generar recomendaciones que facili
 ```
 
 **Prompt 2:**
+- Herramienta: GitHub Copilot
+- Modelo: Opus 5.5 High
+- Contexto avanzado: copilot-instructions.md
 
 ```
 Recopila toda la información de arquitectura y stack que hemos discutido y genera las ADRs correspondientes utilizando el agente "ADR Generator" e incluye en incluye en copilot-instructions.md una tabla con las ADRs creadas y una referencia de cuándo el agente debe utilizarlas (para obligar a que lea la ADR pertinente según la tarea a resolver).
 ```
 
 **Prompt 3:**
+- Herramienta: GitHub Copilot
+- Modelo: Opus 5.5 High
+- Contexto avanzado: copilot-instructions.md
 
 ```
 Ahora, con la información recopilada hasta este momento completa las secciones 2.1, 2.2, 2.4 y 2.5 del readme, para el diagrama usa mermaid
@@ -94,9 +117,148 @@ Ahora, con la información recopilada hasta este momento completa las secciones 
 
 ---
 
+### **2.1. Diagrama de arquitectura:**
+
+**Prompt 1:**
+- Herramienta: GitHub Copilot
+- Modelo: Opus 5.5 High
+- Contexto avanzado: copilot-instructions.md
+
+**Prompt 2:**
+- Herramienta: GitHub Copilot
+- Modelo: Opus 5.5 High
+- Contexto avanzado: copilot-instructions.md
+
+**Prompt 3:**
+- Herramienta: GitHub Copilot
+- Modelo: Opus 5.5 High
+- Contexto avanzado: copilot-instructions.md
+
+### **2.2. Descripción de componentes principales:**
+
+**Prompt 1:**
+- Herramienta: GitHub Copilot
+- Modelo: Opus 5.5 High
+- Contexto avanzado: copilot-instructions.md
+
+**Prompt 2:**
+- Herramienta: GitHub Copilot
+- Modelo: Opus 5.5 High
+- Contexto avanzado: copilot-instructions.md
+
+**Prompt 3:**
+- Herramienta: GitHub Copilot
+- Modelo: Opus 5.5 High
+- Contexto avanzado: copilot-instructions.md
+
+### **2.3. Descripción de alto nivel del proyecto y estructura de ficheros**
+
+**Prompt 1:**
+- Herramienta: GitHub Copilot
+- Modelo: Opus 5.5 High
+- Contexto avanzado: copilot-instructions.md
+
+**Prompt 2:**
+- Herramienta: GitHub Copilot
+- Modelo: Opus 5.5 High
+- Contexto avanzado: copilot-instructions.md
+
+**Prompt 3:**
+- Herramienta: GitHub Copilot
+- Modelo: Opus 5.5 High
+- Contexto avanzado: copilot-instructions.md
+
+### **2.4. Infraestructura y despliegue**
+
+**Prompt 1:**
+- Herramienta: GitHub Copilot
+- Modelo: Opus 5.5 High
+- Contexto avanzado: copilot-instructions.md
+
+**Prompt 2:**
+- Herramienta: GitHub Copilot
+- Modelo: Opus 5.5 High
+- Contexto avanzado: copilot-instructions.md
+
+**Prompt 3:**
+- Herramienta: GitHub Copilot
+- Modelo: Opus 5.5 High
+- Contexto avanzado: copilot-instructions.md
+
+### **2.5. Seguridad**
+
+**Prompt 1:**
+- Herramienta: GitHub Copilot
+- Modelo: Opus 5.5 High
+- Contexto avanzado: copilot-instructions.md
+
+**Prompt 2:**
+- Herramienta: GitHub Copilot
+- Modelo: Opus 5.5 High
+- Contexto avanzado: copilot-instructions.md
+
+**Prompt 3:**
+- Herramienta: GitHub Copilot
+- Modelo: Opus 5.5 High
+- Contexto avanzado: copilot-instructions.md
+
+### **2.6. Tests**
+
+**Prompt 1:**
+- Herramienta: GitHub Copilot
+- Modelo: Opus 5.5 High
+- Contexto avanzado: copilot-instructions.md
+
+**Prompt 2:**
+- Herramienta: GitHub Copilot
+- Modelo: Opus 5.5 High
+- Contexto avanzado: copilot-instructions.md
+
+**Prompt 3:**
+- Herramienta: GitHub Copilot
+- Modelo: Opus 5.5 High
+- Contexto avanzado: copilot-instructions.md
+
+---
+
+### 3. Modelo de Datos
+
+**Prompt 1:**
+- Herramienta: GitHub Copilot
+- Modelo: Opus 5.5 High
+- Contexto avanzado: copilot-instructions.md
+
+```
+considerando las historias de usuario descritas en el readme del repositorio elabora una propuesta del modelo de datos de la aplicación y genera un diagrama en la sección 3.1 del readme.md
+```
+
+---
+
+### 4. Especificación de la API
+
+**Prompt 1:**
+- Herramienta: GitHub Copilot
+- Modelo: Opus 5.5 High
+- Contexto avanzado: copilot-instructions.md
+
+**Prompt 2:**
+- Herramienta: GitHub Copilot
+- Modelo: Opus 5.5 High
+- Contexto avanzado: copilot-instructions.md
+
+**Prompt 3:**
+- Herramienta: GitHub Copilot
+- Modelo: Opus 5.5 High
+- Contexto avanzado: copilot-instructions.md
+
+---
+
 ### 5. Historias de Usuario
 
 **Prompt 1:**
+- Herramienta: GitHub Copilot
+- Modelo: Opus 5.5 High
+- Contexto avanzado: copilot-instructions.md
 
 ```
 tomando en consideración el alcance funcional definido hasta ahora, completa la sección 5 del readme.md con las 3 historias de usuario que te menciono a continuación:
@@ -107,5 +269,41 @@ tomando en consideración el alcance funcional definido hasta ahora, completa la
 Redactalas usando el formato GIVEN-WHEN-THEN, contemplando detalles funcionales y de reglas de negocio
 ```
 
+---
+
+### 6. Tickets de Trabajo
+
+**Prompt 1:**
+- Herramienta: GitHub Copilot
+- Modelo: Opus 5.5 High
+- Contexto avanzado: copilot-instructions.md
+
+**Prompt 2:**
+- Herramienta: GitHub Copilot
+- Modelo: Opus 5.5 High
+- Contexto avanzado: copilot-instructions.md
+
+**Prompt 3:**
+- Herramienta: GitHub Copilot
+- Modelo: Opus 5.5 High
+- Contexto avanzado: copilot-instructions.md
 
 ---
+
+### 7. Pull Requests
+
+**Prompt 1:**
+- Herramienta: GitHub Copilot
+- Modelo: Opus 5.5 High
+- Contexto avanzado: copilot-instructions.md
+
+**Prompt 2:**
+- Herramienta: GitHub Copilot
+- Modelo: Opus 5.5 High
+- Contexto avanzado: copilot-instructions.md
+
+**Prompt 3:**
+- Herramienta: GitHub Copilot
+- Modelo: Opus 5.5 High
+- Contexto avanzado: copilot-instructions.md
+

@@ -89,7 +89,7 @@ Justificación:
 
 - **IMP-001**: Crear la solución con la plantilla Blazor Web App configurando interactividad global en modo Server (`AddInteractiveServerComponents` / `AddInteractiveServerRenderMode`), sin proyecto `.Client`.
 - **IMP-002**: Los componentes Blazor no deben usar `DbContext` directamente; deben invocar servicios de la capa Application ([ADR-0002](./adr-0002-arquitectura-en-capas.md)). Usar `IDbContextFactory` o servicios con ciclo de vida adecuado para evitar `DbContext` de larga vida dentro del circuito.
-- **IMP-003**: Configurar el hosting con WebSockets habilitados y afinidad de sesión cuando haya más de una réplica ([ADR-0004](./adr-0004-hosting-azure-container-apps.md)); persistir las claves de Data Protection en un almacén centralizado.
+- **IMP-003**: Configurar el hosting con WebSockets habilitados y afinidad de sesión cuando haya más de una réplica ([ADR-0004](./adr-0004-hosting-azure-container-apps.md)); persistir las claves de Data Protection en un almacén centralizado. *Nota: la persistencia de claves quedó descartada por [ADR-0010](./adr-0010-hosting-container-apps-replica-unica-sin-persistir-llaves.md).*
 - **IMP-004**: Personalizar la UI de reconexión de Blazor para informar al usuario cuando el circuito se pierde (por ejemplo, tras el arranque en frío o un reinicio).
 - **IMP-005**: Criterio de éxito: la aplicación se despliega como un único contenedor, todas las funcionalidades del MVP funcionan sin API HTTP pública y la latencia percibida en interacciones es aceptable para usuarios internos.
 

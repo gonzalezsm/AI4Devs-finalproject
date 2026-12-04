@@ -172,7 +172,7 @@ flowchart LR
 
 **Beneficios.**
 
-- **Costo casi nulo sin uso:** Container Apps y Azure SQL escalan o se pausan a cero ([ADR-0004](docs/adr/adr-0004-hosting-azure-container-apps.md), [ADR-0005](docs/adr/adr-0005-azure-sql-identidad-administrada.md)).
+- **Costo casi nulo sin uso:** Container Apps y Azure SQL escalan o se pausan a cero ([ADR-0010](docs/adr/adr-0010-hosting-container-apps-replica-unica-sin-persistir-llaves.md), [ADR-0005](docs/adr/adr-0005-azure-sql-identidad-administrada.md)).
 - **Menor superficie de ataque:** sin API pública; la base de datos solo acepta la identidad administrada de la aplicación.
 - **Sin secretos:** identidad administrada para SQL y Foundry, credencial federada para Graph y OIDC para el despliegue.
 - **Testabilidad:** Domain y Application se prueban sin base de datos, red ni IA.
@@ -181,8 +181,8 @@ flowchart LR
 **Sacrificios y déficits.**
 
 - **Arranque en frío:** el primer acceso tras inactividad tarda más (arranque del contenedor y reanudación de Azure SQL).
-- **Estado en memoria:** al escalar a cero o reiniciar se pierden los circuitos de Blazor Server, por ejemplo una conversación con el asistente en curso.
-- **Escalabilidad acotada:** las sticky sessions obligan al modo de revisión única (sin blue/green ni canary) y cada usuario conectado consume memoria del servidor.
+- **Estado en memoria:** al escalar a cero, reiniciar o desplegar se pierden los circuitos de Blazor Server (por ejemplo, una conversación con el asistente en curso) y la sesión: como las llaves de Data Protection no se persisten, el usuario debe volver a iniciar sesión, normalmente de forma silenciosa con Entra ([ADR-0010](docs/adr/adr-0010-hosting-container-apps-replica-unica-sin-persistir-llaves.md)).
+- **Escalabilidad acotada:** una sola réplica (`maxReplicas: 1`), porque las llaves de Data Protection no se comparten entre instancias; modo de revisión única (sin blue/green ni canary) y cada usuario conectado consume memoria del servidor.
 - **Ceremonia:** cuatro proyectos, interfaces y DTOs para una aplicación pequeña.
 - **Red pública en el MVP:** la base de datos tiene endpoint público protegido por identidad; el aislamiento privado queda como evolución.
 - **Costo variable de IA:** el agente de Foundry es el único componente sin costo cero garantizado.
@@ -197,8 +197,8 @@ flowchart LR
 | **Semillero.Web** | Presentación: páginas y componentes del panel, detalle, registro asistido (chat y borrador), postulaciones y administración. Autenticación OIDC, políticas de autorización en la UI y composición de dependencias (DI). | Blazor Web App .NET 11 (Interactive Server), Radzen.Blazor con tema propio basado en el prototipo, Microsoft.Identity.Web |
 | **Semillero.Application** | Casos de uso (registrar, editar y cambiar el estado de iniciativas; postularse; aprobar o rechazar; asignar plazo), DTOs, validaciones y autorización del rol `Lider` en la capa de servicio. Define los puertos `IAsistenteIniciativas`, `IDirectorioPersonas`, `IIntegrationEventPublisher` y `ICurrentUser`. | C# .NET 11, sin dependencias de infraestructura |
 | **Semillero.Domain** | Modelo del negocio: `Iniciativa`, `Postulacion`, `Equipo` y sus miembros, máquina de estados (Pendiente → En selección → En curso → Finalizada), invariantes de transición y eventos de dominio (`IniciativaPasoAEnSeleccion`, `PostulacionRegistrada`). | C# .NET 11 puro, sin dependencias externas |
-| **Semillero.Infrastructure** | Adaptadores: persistencia, cliente del agente de IA, búsqueda de personas, Outbox y llaves de Data Protection. | EF Core + Microsoft.Data.SqlClient, Microsoft Agent Framework sobre `Azure.AI.Projects`, Microsoft Graph SDK, Azure.Identity |
-| **Base de datos** | Iniciativas, postulaciones, equipos, histórico, mensajes del Outbox y llaves de Data Protection. | Azure SQL Database serverless (oferta gratuita, auto-pausa), autenticación solo Entra |
+| **Semillero.Infrastructure** | Adaptadores: persistencia, cliente del agente de IA, búsqueda de personas y Outbox. | EF Core + Microsoft.Data.SqlClient, Microsoft Agent Framework sobre `Azure.AI.Projects`, Microsoft Graph SDK, Azure.Identity |
+| **Base de datos** | Iniciativas, postulaciones, equipos, histórico y mensajes del Outbox. | Azure SQL Database serverless (oferta gratuita, auto-pausa), autenticación solo Entra |
 | **Asistente de IA** | Conversa con el líder, precisa el alcance, investiga el tema y genera un borrador estructurado (título, descripción, objetivos, entregables, fuentes) que la persona revisa antes de guardar. | Agente en Microsoft Foundry Agent Service (modelo + búsqueda web/grounding), consumido con Microsoft Agent Framework con streaming |
 | **Identidad y acceso** | Inicio de sesión de miembros de la organización; rol de aplicación `Lider` asignado a un grupo de seguridad; búsqueda de personas para conformar equipos. | Microsoft Entra ID (single tenant, P1), Microsoft Graph (`User.ReadBasic.All` delegado) |
 | **Integración futura** | Publicar en Teams las iniciativas que pasan a En selección y notificar a líderes y postulantes. Fuera del alcance del MVP: en el MVP el publicador es un no-op. | Patrón Outbox + flujos de Power Automate (Premium) con disparador HTTP |
@@ -219,7 +219,7 @@ flowchart LR
 
     subgraph AZ["Suscripción de Azure"]
         subgraph CAE["Container Apps Environment · plan Consumption"]
-            CA["Container App<br/>Semillero.Web<br/>min 0 · max 1-2 réplicas<br/>sticky sessions"]
+            CA["Container App<br/>Semillero.Web<br/>min 0 · max 1 réplica<br/>sticky sessions"]
         end
         MI["Identidad administrada<br/>asignada por el usuario"]
         SQL[("Azure SQL Database<br/>serverless · auto-pausa<br/>solo autenticación Entra")]
@@ -247,9 +247,9 @@ flowchart LR
 
 **Recursos principales.**
 
-- **Azure Container Apps (Consumption):** ingress HTTP externo, `minReplicas: 0` para costo cero sin uso, revisión única y sticky sessions (requeridas por Blazor Server). La concesión gratuita mensual es de 180 000 vCPU-s, 360 000 GiB-s y 2 millones de solicitudes. Las sondas de salud no consultan la base de datos, para no despertarla.
+- **Azure Container Apps (Consumption):** ingress HTTP externo, `minReplicas: 0` para costo cero sin uso, `maxReplicas: 1`, revisión única y sticky sessions. Las llaves de Data Protection no se persisten: viven en el contenedor y, tras un reinicio, el usuario vuelve a iniciar sesión ([ADR-0010](docs/adr/adr-0010-hosting-container-apps-replica-unica-sin-persistir-llaves.md)). La concesión gratuita mensual es de 180 000 vCPU-s, 360 000 GiB-s y 2 millones de solicitudes. Las sondas de salud no consultan la base de datos, para no despertarla.
 - **Identidad administrada asignada por el usuario:** la única identidad de la aplicación en tiempo de ejecución. Accede a SQL, Foundry y Key Vault, y respalda la credencial federada del App registration para Graph (`AZURE_CLIENT_ID`).
-- **Azure SQL Database (oferta gratuita):** serverless con auto-pausa (100 000 vCore-s y 32 GB al mes). Almacena también las llaves de Data Protection para sobrevivir a reinicios.
+- **Azure SQL Database (oferta gratuita):** serverless con auto-pausa (100 000 vCore-s y 32 GB al mes).
 - **Microsoft Foundry:** proyecto con el agente del asistente; es el único costo variable (tokens).
 - **GitHub Container Registry:** imágenes etiquetadas por SHA del commit ([ADR-0008](docs/adr/adr-0008-registro-contenedores-github-container-registry.md)).
 
@@ -262,7 +262,7 @@ flowchart LR
 5. **Despliegue:** `az containerapp update --image ghcr.io/gonzalezsm/<imagen>:<sha>` (o Bicep) crea una nueva revisión que reemplaza a la anterior. Siempre se referencia el SHA, nunca `latest`.
 6. **Verificación:** se comprueban las sondas de salud y el inicio de sesión. Para revertir, basta volver a desplegar el SHA anterior.
 
-> Nota operativa: tras un periodo sin uso, el primer acceso sufre arranque en frío (réplica del contenedor y reanudación de Azure SQL). Se acepta en el MVP a cambio del costo cercano a cero ([ADR-0004](docs/adr/adr-0004-hosting-azure-container-apps.md), [ADR-0005](docs/adr/adr-0005-azure-sql-identidad-administrada.md)).
+> Nota operativa: tras un periodo sin uso, el primer acceso sufre arranque en frío (réplica del contenedor y reanudación de Azure SQL). Se acepta en el MVP a cambio del costo cercano a cero ([ADR-0010](docs/adr/adr-0010-hosting-container-apps-replica-unica-sin-persistir-llaves.md), [ADR-0005](docs/adr/adr-0005-azure-sql-identidad-administrada.md)).
 
 ### **2.5. Seguridad**
 
@@ -316,7 +316,7 @@ flowchart LR
    - Las imágenes son inmutables, etiquetadas por SHA y sin secretos embebidos, con escaneo de secretos y vulnerabilidades en CI.
    - Si el paquete de GHCR es privado, el PAT `read:packages` se guarda en Key Vault con rotación y alerta de expiración.
 
-9. **Protección de datos de sesión.** Las llaves de ASP.NET Core Data Protection se persisten en la base de datos con `SetApplicationName`. Así los cookies de autenticación siguen siendo válidos entre reinicios y réplicas.
+9. **Protección de datos de sesión.** Las cookies de autenticación se cifran con las llaves predeterminadas de ASP.NET Core Data Protection, que viven solo en el contenedor y nunca salen de él. Tras un reinicio se generan llaves nuevas y el usuario vuelve a iniciar sesión; se acepta este costo de experiencia a cambio de no gestionar un almacén de llaves ([ADR-0010](docs/adr/adr-0010-hosting-container-apps-replica-unica-sin-persistir-llaves.md)).
 
 10. **Evolución de red.** En el MVP la base de datos usa un endpoint público protegido por identidad y firewall. Se prevé migrar a VNet y *private endpoint* cuando el uso lo justifique.
 
@@ -332,6 +332,121 @@ flowchart LR
 
 > Recomendamos usar mermaid para el modelo de datos, y utilizar todos los parámetros que permite la sintaxis para dar el máximo detalle, por ejemplo las claves primarias y foráneas.
 
+Propuesta de modelo relacional para Azure SQL con EF Core ([ADR-0005](docs/adr/adr-0005-azure-sql-identidad-administrada.md)), derivada de las historias de usuario HU-01, HU-02 y HU-03 y de las funcionalidades de la sección 1.2.
+
+```mermaid
+erDiagram
+    Iniciativa ||--|{ ObjetivoIniciativa : "define (1..n)"
+    Iniciativa ||--|{ EntregableIniciativa : "espera (1..n)"
+    Iniciativa ||--o{ FuenteConsulta : "cita (0..n)"
+    Iniciativa ||--o{ Postulacion : "recibe (0..n)"
+    Postulacion ||--|{ MiembroPostulacion : "incluye (1..3)"
+    Iniciativa ||--o| ResultadoIniciativa : "documenta (0..1)"
+    Iniciativa ||--|{ CambioEstadoIniciativa : "registra (1..n)"
+
+    Iniciativa {
+        int Id PK "IDENTITY"
+        nvarchar(12) Codigo UK "NOT NULL, SEM-NNN generado con SEQUENCE"
+        nvarchar(150) Titulo "NOT NULL"
+        nvarchar(max) Descripcion "NOT NULL"
+        nvarchar(20) Estado "NOT NULL, CHECK Pendiente, EnSeleccion, EnCurso, Finalizada"
+        uniqueidentifier AutorObjectId "NOT NULL, ObjectId de Entra del líder"
+        nvarchar(256) AutorNombre "NOT NULL, nombre visible"
+        datetime2 FechaRegistro "NOT NULL, UTC"
+        datetime2 FechaActualizacion "NOT NULL, UTC, orden del panel"
+        datetime2 FechaPublicacion "NULL, paso a En selección"
+        datetime2 FechaAsignacion "NULL, paso a En curso"
+        date FechaEstimadaEntrega "NULL, plazo; obligatorio desde En curso"
+        datetime2 FechaFinalizacion "NULL, paso a Finalizada"
+        rowversion RowVersion "NOT NULL, concurrencia optimista"
+    }
+
+    ObjetivoIniciativa {
+        int Id PK "IDENTITY"
+        int IniciativaId FK "NOT NULL, ON DELETE CASCADE"
+        tinyint Orden "NOT NULL, UK con IniciativaId"
+        nvarchar(500) Texto "NOT NULL"
+    }
+
+    EntregableIniciativa {
+        int Id PK "IDENTITY"
+        int IniciativaId FK "NOT NULL, ON DELETE CASCADE"
+        tinyint Orden "NOT NULL, UK con IniciativaId"
+        nvarchar(500) Descripcion "NOT NULL"
+    }
+
+    FuenteConsulta {
+        int Id PK "IDENTITY"
+        int IniciativaId FK "NOT NULL, ON DELETE CASCADE"
+        tinyint Orden "NOT NULL, UK con IniciativaId"
+        nvarchar(300) Titulo "NULL"
+        nvarchar(2048) Url "NOT NULL, CHECK http o https"
+    }
+
+    Postulacion {
+        int Id PK "IDENTITY"
+        int IniciativaId FK "NOT NULL, IX con Estado"
+        nvarchar(10) Modalidad "NOT NULL, CHECK Individual, Equipo"
+        nvarchar(1000) Motivacion "NOT NULL"
+        nvarchar(20) Estado "NOT NULL, CHECK PorRevisar, Aprobada, Rechazada"
+        uniqueidentifier SolicitanteObjectId "NOT NULL, ObjectId de Entra"
+        nvarchar(256) SolicitanteNombre "NOT NULL"
+        datetime2 FechaPostulacion "NOT NULL, UTC"
+        uniqueidentifier RevisadaPorObjectId "NULL, líder que aprueba o rechaza"
+        datetime2 FechaRevision "NULL, UTC"
+        nvarchar(500) ComentarioRevision "NULL"
+        rowversion RowVersion "NOT NULL, concurrencia optimista"
+    }
+
+    MiembroPostulacion {
+        int PostulacionId PK, FK "ON DELETE CASCADE"
+        uniqueidentifier MiembroObjectId PK "ObjectId de Entra"
+        nvarchar(256) NombreVisible "NOT NULL"
+        bit EsSolicitante "NOT NULL, exactamente uno por postulación"
+    }
+
+    ResultadoIniciativa {
+        int IniciativaId PK, FK "relación 1 a 0..1"
+        nvarchar(max) Resumen "NOT NULL"
+        nvarchar(max) RecomendacionAdopcion "NULL"
+        nvarchar(2048) UrlEvidencias "NULL, repositorio o documento"
+        uniqueidentifier RegistradoPorObjectId "NOT NULL"
+        datetime2 FechaRegistro "NOT NULL, UTC"
+    }
+
+    CambioEstadoIniciativa {
+        bigint Id PK "IDENTITY"
+        int IniciativaId FK "NOT NULL"
+        nvarchar(20) EstadoAnterior "NULL en el registro inicial"
+        nvarchar(20) EstadoNuevo "NOT NULL"
+        uniqueidentifier RealizadoPorObjectId "NOT NULL"
+        nvarchar(256) RealizadoPorNombre "NOT NULL"
+        datetime2 Fecha "NOT NULL, UTC"
+    }
+
+    OutboxMessage {
+        uniqueidentifier Id PK "id del evento, idempotencia"
+        nvarchar(200) Tipo "NOT NULL, p. ej. PostulacionRegistrada"
+        int VersionContrato "NOT NULL"
+        nvarchar(max) Payload "NOT NULL, JSON"
+        datetime2 FechaCreacion "NOT NULL, UTC"
+        datetime2 FechaProcesamiento "NULL, IX filtrado pendientes"
+        int Intentos "NOT NULL, DEFAULT 0"
+        nvarchar(2000) UltimoError "NULL"
+    }
+```
+
+**Decisiones del modelo.**
+
+- **Sin tabla de usuarios.** Las personas se identifican por su ObjectId de Entra y se guarda su nombre visible como dato de referencia; el rol `Lider` vive en el token, no en la base de datos ([ADR-0003](docs/adr/adr-0003-autenticacion-entra-id-roles.md)).
+- **Contenido de la iniciativa normalizado.** Objetivos, entregables y fuentes son tablas hijas ordenadas, lo que permite validar "al menos un objetivo y un entregable" y la URL de cada fuente por separado (HU-01).
+- **Asignación sin clave circular.** La persona o equipo asignado es la postulación en estado `Aprobada`; un índice único filtrado sobre `Postulacion(IniciativaId) WHERE Estado = 'Aprobada'` garantiza una sola por iniciativa. El plazo (`FechaEstimadaEntrega`) se guarda en la iniciativa.
+- **El equipo es la postulación.** Un equipo solo existe en el contexto de una postulación, así que sus miembros se modelan en `MiembroPostulacion` (1 en modalidad Individual, 2 a 3 en Equipo) sin una tabla `Equipo` independiente; en Domain puede representarse como objeto de valor.
+- **Reglas entre filas en el dominio.** Que una persona no figure en dos postulaciones `PorRevisar` de la misma iniciativa y que la iniciativa siga `EnSeleccion` al confirmar (HU-02) se validan en Domain/Application; el `RowVersion` de `Iniciativa`, que se actualiza al registrar cada postulación, detecta cambios concurrentes.
+- **Trazabilidad e histórico.** `CambioEstadoIniciativa` registra quién movió cada iniciativa en el ciclo Pendiente → En selección → En curso → Finalizada, y `ResultadoIniciativa` alimenta el histórico consultable de iniciativas finalizadas.
+- **Tabla técnica.** `OutboxMessage` guarda los eventos `IniciativaPasoAEnSeleccion` y `PostulacionRegistrada` en la misma transacción, sin claves foráneas para mantener contratos independientes del esquema ([ADR-0007](docs/adr/adr-0007-integracion-power-automate-outbox.md)).
+- **Lo que no se persiste.** La conversación con el asistente de IA es efímera; solo se guarda la iniciativa final ([ADR-0006](docs/adr/adr-0006-asistente-ia-foundry-agent-framework.md)). Tampoco se guardan las llaves de Data Protection ([ADR-0010](docs/adr/adr-0010-hosting-container-apps-replica-unica-sin-persistir-llaves.md)).
+
 
 ### **3.2. Descripción de entidades principales:**
 
@@ -342,6 +457,8 @@ flowchart LR
 ## 4. Especificación de la API
 
 > Si tu backend se comunica a través de API, describe los endpoints principales (máximo 3) en formato OpenAPI. Opcionalmente puedes añadir un ejemplo de petición y de respuesta para mayor claridad
+
+No aplica para este proyecto
 
 ---
 

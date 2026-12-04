@@ -30,7 +30,7 @@ La solución se organiza en cuatro proyectos (capas) dentro del mismo artefacto 
 
 - **Domain**: entidades (Iniciativa, Postulación, Equipo y sus miembros, estados), objetos de valor, reglas de negocio e invariantes (p. ej. transiciones de estado válidas) y eventos de dominio. No depende de ningún otro proyecto ni de librerías de infraestructura.
 - **Application**: casos de uso / servicios de aplicación, DTOs, validación de entrada, **autorización a nivel de caso de uso** (verificar el rol `Lider` en el servicio y no solo en la UI) y las interfaces (puertos) que necesita: repositorios o abstracción del `DbContext`, el agente de IA (`IAsistenteIniciativas` o similar) y el publicador de eventos de integración (`IIntegrationEventPublisher`).
-- **Infrastructure**: implementación de los puertos: EF Core + Azure SQL, cliente del agente de Foundry con Microsoft Agent Framework, tabla y despacho de Outbox, persistencia de claves de Data Protection y configuración de identidad administrada.
+- **Infrastructure**: implementación de los puertos: EF Core + Azure SQL, cliente del agente de Foundry con Microsoft Agent Framework, tabla y despacho de Outbox, persistencia de claves de Data Protection (descartada por [ADR-0010](./adr-0010-hosting-container-apps-replica-unica-sin-persistir-llaves.md)) y configuración de identidad administrada.
 - **Web (presentación)**: componentes Blazor, autenticación/autorización con Microsoft.Identity.Web y raíz de composición (inyección de dependencias).
 
 Regla de dependencias:

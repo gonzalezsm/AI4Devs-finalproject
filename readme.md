@@ -1078,9 +1078,5 @@ Escenario: Acceso sin sesión
 
 > Documenta 3 de las Pull Requests realizadas durante la ejecución del proyecto
 
-**Pull Request 1**
-
-**Pull Request 2**
-
-**Pull Request 3**
+En esta fase no se han realizado Pull Requests, ya que el proyecto se encuentra en desarrollo inicial. 
 

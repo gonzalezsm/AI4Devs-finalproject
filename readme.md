@@ -23,7 +23,7 @@ Semillero de Investigación e Innovación de Prosoft
 
 ### **0.3. Descripción breve del proyecto:**
 
-Semillero de investigación e innovación: un espacio interno de la organización donde se publican temas que vale la pena investigar y que aún no tienen responsables. Los líderes registran iniciativas con la ayuda de un asistente de IA generativa que, mediante un chat, precisa el alcance, investiga el tema y redacta un borrador con título, descripción, objetivos, entregables y fuentes. Cualquier colaborador puede explorar las iniciativas y postularse de forma individual o en equipo; los líderes aprueban o rechazan las postulaciones y asignan un plazo estimado. Al finalizar, los resultados quedan en un histórico consultable para que otros equipos valoren su adopción.
+Semillero de investigación e innovación: un espacio interno de la organización donde se publican temas que vale la pena investigar y que aún no tienen responsables. Los líderes registran iniciativas con la ayuda de un asistente de IA generativa que, mediante un chat, precisa el alcance, investiga el tema y redacta un borrador con título, descripción, objetivos, entregables y fuentes. Cualquier colaborador puede explorar las iniciativas y postularse por su cuenta o junto con otras personas de la organización; los líderes aprueban o rechazan las postulaciones y asignan un plazo estimado. Al finalizar, los resultados quedan en un histórico consultable para que otros equipos valoren su adopción.
 
 ### **0.4. URL del proyecto:**
 
@@ -44,7 +44,7 @@ Semillero de investigación e innovación: un espacio interno de la organizació
 
 > Propósito del producto. Qué valor aporta, qué soluciona, y para quién.
 
-**Propósito.** Canalizar y dar seguimiento a las ideas de investigación e innovación de la organización, conectando los temas que merecen ser explorados con las personas o equipos dispuestos a trabajarlos.
+**Propósito.** Canalizar y dar seguimiento a las ideas de investigación e innovación de la organización, conectando los temas que merecen ser explorados con las personas dispuestas a trabajarlos.
 
 **Qué soluciona.**
 
@@ -56,7 +56,7 @@ Semillero de investigación e innovación: un espacio interno de la organizació
 **Valor que aporta.**
 
 - Registro ágil y de calidad: la IA generativa guía al líder mediante un chat, hace preguntas para acotar el alcance, investiga el tema y propone un borrador bien redactado con objetivos, entregables y fuentes de consulta.
-- Participación abierta: cualquier colaborador puede descubrir iniciativas y postularse, individualmente o en equipo.
+- Participación abierta: cualquier colaborador puede descubrir iniciativas y postularse, solo o junto con otras personas.
 - Gobierno y seguimiento: los líderes deciden a quién asignar cada iniciativa, fijan un plazo estimado y controlan su estado.
 - Conocimiento reutilizable: un histórico de resultados que fomenta la adopción de lo ya investigado.
 
@@ -92,11 +92,11 @@ Semillero de investigación e innovación: un espacio interno de la organizació
 **2. Postulación a iniciativas (cualquier colaborador)**
 
 - Los colaboradores exploran las iniciativas disponibles y consultan su detalle.
-- Pueden postularse de forma individual o en equipo.
+- Pueden postularse solos o junto con otras personas, que seleccionan una por una del directorio de Entra ID de la organización. No se crean ni mantienen equipos: la postulación es la lista de personas que se postulan juntas.
 
 **3. Aprobación o rechazo de postulaciones (solo líderes)**
 
-- Los líderes ven las personas o equipos postulados a cada iniciativa.
+- Los líderes ven las postulaciones de cada iniciativa y las personas que integran cada una.
 - Aprueban o rechazan las postulaciones y asignan la iniciativa a una de ellas.
 - Al asignar, establecen un plazo estimado para alcanzar el resultado.
 
@@ -105,7 +105,7 @@ Semillero de investigación e innovación: un espacio interno de la organizació
 - Vista general de las iniciativas agrupadas por estado:
   - **Pendiente:** registrada pero aún no publicada; solo la ven los líderes.
   - **En selección:** convocatoria abierta; recibe postulaciones y los líderes las revisan.
-  - **En curso:** asignada a una persona o equipo y en ejecución.
+  - **En curso:** asignada a las personas de la postulación aprobada y en ejecución.
   - **Finalizada:** completada; sus resultados quedan en el histórico.
 - El histórico de iniciativas finalizadas permite a otros equipos consultar los resultados y valorar su adopción.
 
@@ -196,16 +196,154 @@ flowchart LR
 |---|---|---|
 | **Semillero.Web** | Presentación: páginas y componentes del panel, detalle, registro asistido (chat y borrador), postulaciones y administración. Autenticación OIDC, políticas de autorización en la UI y composición de dependencias (DI). | Blazor Web App .NET 11 (Interactive Server), Radzen.Blazor con tema propio basado en el prototipo, Microsoft.Identity.Web |
 | **Semillero.Application** | Casos de uso (registrar, editar y cambiar el estado de iniciativas; postularse; aprobar o rechazar; asignar plazo), DTOs, validaciones y autorización del rol `Lider` en la capa de servicio. Define los puertos `IAsistenteIniciativas`, `IDirectorioPersonas`, `IIntegrationEventPublisher` y `ICurrentUser`. | C# .NET 11, sin dependencias de infraestructura |
-| **Semillero.Domain** | Modelo del negocio: `Iniciativa`, `Postulacion`, `Equipo` y sus miembros, máquina de estados (Pendiente → En selección → En curso → Finalizada), invariantes de transición y eventos de dominio (`IniciativaPasoAEnSeleccion`, `PostulacionRegistrada`). | C# .NET 11 puro, sin dependencias externas |
+| **Semillero.Domain** | Modelo del negocio: `Iniciativa`, `Postulacion` y sus miembros (personas del directorio, sin entidad de equipo), máquina de estados (Pendiente → En selección → En curso → Finalizada), invariantes de transición y eventos de dominio (`IniciativaPasoAEnSeleccion`, `PostulacionRegistrada`). | C# .NET 11 puro, sin dependencias externas |
 | **Semillero.Infrastructure** | Adaptadores: persistencia, cliente del agente de IA, búsqueda de personas y Outbox. | EF Core + Microsoft.Data.SqlClient, Microsoft Agent Framework sobre `Azure.AI.Projects`, Microsoft Graph SDK, Azure.Identity |
-| **Base de datos** | Iniciativas, postulaciones, equipos, histórico y mensajes del Outbox. | Azure SQL Database serverless (oferta gratuita, auto-pausa), autenticación solo Entra |
+| **Base de datos** | Iniciativas, postulaciones y sus miembros, histórico y mensajes del Outbox. | Azure SQL Database serverless (oferta gratuita, auto-pausa), autenticación solo Entra |
 | **Asistente de IA** | Conversa con el líder, precisa el alcance, investiga el tema y genera un borrador estructurado (título, descripción, objetivos, entregables, fuentes) que la persona revisa antes de guardar. | Agente en Microsoft Foundry Agent Service (modelo + búsqueda web/grounding), consumido con Microsoft Agent Framework con streaming |
-| **Identidad y acceso** | Inicio de sesión de miembros de la organización; rol de aplicación `Lider` asignado a un grupo de seguridad; búsqueda de personas para conformar equipos. | Microsoft Entra ID (single tenant, P1), Microsoft Graph (`User.ReadBasic.All` delegado) |
+| **Identidad y acceso** | Inicio de sesión de miembros de la organización; rol de aplicación `Lider` asignado a un grupo de seguridad; búsqueda de personas para agregarlas a una postulación. | Microsoft Entra ID (single tenant, P1), Microsoft Graph (`User.ReadBasic.All` delegado) |
 | **Integración futura** | Publicar en Teams las iniciativas que pasan a En selección y notificar a líderes y postulantes. Fuera del alcance del MVP: en el MVP el publicador es un no-op. | Patrón Outbox + flujos de Power Automate (Premium) con disparador HTTP |
 
 ### **2.3. Descripción de alto nivel del proyecto y estructura de ficheros**
 
 > Representa la estructura del proyecto y explica brevemente el propósito de las carpetas principales, así como si obedece a algún patrón o arquitectura específica.
+
+El repositorio contiene una sola solución .NET con la **arquitectura en capas** de [ADR-0002](docs/adr/adr-0002-arquitectura-en-capas.md) (Domain, Application, Infrastructure y Web), que se despliega como un único contenedor ([ADR-0001](docs/adr/adr-0001-monolito-blazor-interactive-server.md)). Dentro de cada capa, el código se agrupa **por funcionalidad** (iniciativas, postulaciones, asistente) en lugar de por tipo técnico, para que cada caso de uso se encuentre en un solo lugar. Los nombres del negocio están en español (lenguaje ubicuo) y las convenciones técnicas de .NET conservan su nombre en inglés (`Components`, `Migrations`, `DependencyInjection`).
+
+Estructura propuesta:
+
+```text
+AI4Devs-finalproject/
+├── .github/
+│   ├── agents/
+│   │   └── adr-generator.agent.md        # Agente que redacta los ADR
+│   ├── workflows/
+│   │   ├── ci.yml                        # Push y PR: restore, build, test y escaneo
+│   │   └── deploy.yml                    # main: imagen a ghcr.io, migraciones y despliegue
+│   ├── dependabot.yml                    # Actualización de paquetes NuGet y Actions
+│   └── copilot-instructions.md           # Reglas del repositorio y tabla de ADR vigentes
+├── docs/
+│   ├── adr/                              # Decisiones de arquitectura (adr-NNNN-titulo.md)
+│   ├── prd/
+│   │   └── prd-semillero.md              # Product Requirements Document
+│   └── guides/                           # Guías operativas, de configuración y despliegue
+│       ├── 01-entorno-local.md
+│       ├── 02-registro-aplicacion-entra-id.md
+│       ├── 03-azure-sql.md
+│       ├── 04-foundry-agente.md
+│       ├── 05-container-apps.md
+│       ├── 06-github-actions-ghcr.md
+│       ├── 07-rotacion-pat-ghcr.md
+│       ├── 08-integracion-power-automate.md
+│       └── 09-operacion-y-monitoreo.md
+├── infra/
+│   ├── main.bicep                        # Orquesta los módulos de Azure
+│   ├── main.bicepparam                   # Parámetros del entorno (sin secretos)
+│   ├── modules/
+│   │   ├── identity.bicep                # Identidad administrada asignada por el usuario
+│   │   ├── log-analytics.bicep
+│   │   ├── container-app.bicep           # Entorno y app: min 0, max 1 réplica, sticky sessions
+│   │   ├── sql.bicep                     # Servidor Entra-only y base serverless gratuita
+│   │   ├── foundry.bicep                 # Proyecto de Foundry y despliegue del modelo
+│   │   └── key-vault.bicep               # PAT de ghcr.io (solo si el paquete es privado)
+│   ├── foundry/
+│   │   └── asistente-iniciativas.md      # Instrucciones versionadas del agente
+│   └── sql/
+│       └── usuarios-y-permisos.sql       # Usuarios contenidos y roles de las identidades
+├── src/
+│   ├── Semillero.Domain/                 # Sin dependencias externas
+│   │   ├── Common/                       # Entity, AggregateRoot, IDomainEvent
+│   │   ├── Personas/                     # PersonaRef (ObjectId de Entra + nombre visible)
+│   │   ├── Iniciativas/                  # Iniciativa, objetivos, entregables, fuentes,
+│   │   │                                 # resultado, EstadoIniciativa, transiciones y eventos
+│   │   └── Postulaciones/                # Postulacion, MiembroPostulacion,
+│   │                                     # EstadoPostulacion, PostulacionRegistrada
+│   ├── Semillero.Application/            # Depende solo de Domain
+│   │   ├── Abstractions/                 # Puertos: ICurrentUser, IAsistenteIniciativas,
+│   │   │                                 # IDirectorioPersonas, IIntegrationEventPublisher,
+│   │   │                                 # repositorios y unidad de trabajo
+│   │   ├── Autorizacion/                 # Rol Lider y verificación en cada caso de uso
+│   │   ├── Iniciativas/                  # Registrar, editar, cambiar estado, panel e histórico
+│   │   ├── Postulaciones/                # Postularse, aprobar con plazo, rechazar y
+│   │   │                                 # PostulacionesOptions (MaximoMiembros)
+│   │   ├── Asistente/                    # Conversación y validación del borrador
+│   │   └── DependencyInjection.cs        # AddApplication()
+│   ├── Semillero.Infrastructure/         # Implementa los puertos de Application
+│   │   ├── Persistence/
+│   │   │   ├── SemilleroDbContext.cs
+│   │   │   ├── Configurations/           # IEntityTypeConfiguration por entidad (sección 3)
+│   │   │   ├── Migrations/               # Migraciones de EF Core
+│   │   │   └── Repositories/
+│   │   ├── Outbox/                       # OutboxMessage, interceptor de SaveChanges,
+│   │   │                                 # despachador y publicador no-op
+│   │   ├── Asistente/                    # Agent Framework + AIProjectClient (Foundry)
+│   │   ├── Directorio/                   # Búsqueda de personas con Microsoft Graph
+│   │   └── DependencyInjection.cs        # AddInfrastructure(configuration)
+│   └── Semillero.Web/                    # Blazor Web App, Interactive Server
+│       ├── Components/
+│       │   ├── App.razor                 # RadzenTheme y hoja del tema propio
+│       │   ├── Routes.razor
+│       │   ├── Layout/                   # MainLayout, navegación y UI de reconexión
+│       │   ├── Pages/                    # Panel, histórico y páginas de error
+│       │   ├── Iniciativas/              # Detalle lateral, formulario, EstadoIniciativaBadge
+│       │   ├── Postulaciones/            # Diálogo de postulación, selector de personas, revisión
+│       │   └── Asistente/                # Chat en streaming y borrador editable
+│       ├── Identity/                     # CurrentUser (claims) y política EsLider
+│       ├── wwwroot/
+│       │   ├── css/semillero-theme.css   # Tokens del prototipo sobre variables de Radzen
+│       │   └── fonts/                    # DM Sans y Manrope alojadas localmente
+│       ├── appsettings.json              # Configuración sin secretos
+│       ├── appsettings.Development.json
+│       └── Program.cs                    # Raíz de composición, OIDC, sondas de salud
+├── tests/
+│   ├── Semillero.Domain.Tests/           # Invariantes y transiciones de estado
+│   ├── Semillero.Application.Tests/      # Casos de uso con dobles de los puertos
+│   └── Semillero.Architecture.Tests/     # Regla de dependencias entre capas (NetArchTest)
+├── .dockerignore                         # Excluye secretos, .env y appsettings locales
+├── .editorconfig
+├── .gitignore
+├── Directory.Build.props                 # Nullable, analizadores y TreatWarningsAsErrors
+├── Directory.Packages.props              # Versiones centralizadas (Radzen.Blazor fijada)
+├── Dockerfile                            # Multi-etapa: SDK → runtime ASP.NET
+├── global.json                           # Versión del SDK de .NET 11
+├── Semillero.slnx
+├── prompts.md
+└── README.md
+```
+
+**Propósito de las carpetas principales.**
+
+| Carpeta | Propósito | Referencia |
+|---|---|---|
+| `src/Semillero.Domain` | Modelo del negocio: agregados `Iniciativa` y `Postulacion`, máquina de estados, invariantes y eventos de dominio. No referencia ningún otro proyecto ni librería de infraestructura. | ADR-0002, ADR-0007 |
+| `src/Semillero.Application` | Casos de uso que autorizan, validan, invocan al dominio, persisten y registran eventos. Define los puertos que implementa Infrastructure. | ADR-0002, ADR-0003, ADR-0006 |
+| `src/Semillero.Infrastructure` | Adaptadores: EF Core con Azure SQL, Outbox, agente de Foundry y Microsoft Graph. Es el único proyecto que conoce los SDK de Azure. | ADR-0005, ADR-0006, ADR-0007, ADR-0010 |
+| `src/Semillero.Web` | Presentación con Blazor y Radzen, autenticación con Microsoft.Identity.Web y raíz de composición. Solo este proyecto referencia Radzen. | ADR-0001, ADR-0003, ADR-0009 |
+| `tests/` | Pruebas unitarias de Domain y Application sin base de datos, red ni IA, y pruebas de arquitectura que fallan si se viola la regla de dependencias. | ADR-0002 |
+| `infra/` | Infraestructura como código en Bicep, instrucciones versionadas del agente de Foundry y el script de permisos de SQL. | ADR-0005, ADR-0006, ADR-0010 |
+| `.github/workflows/` | Integración continua, publicación de la imagen en ghcr.io por SHA, migraciones con la identidad de CI y despliegue con federación OIDC. | ADR-0008, ADR-0005 |
+| `docs/adr/` | Registro de decisiones de arquitectura; cada cambio de decisión se registra con un ADR nuevo que reemplaza al anterior. | `copilot-instructions.md` |
+| `docs/prd/` | Documento de requisitos del producto: problema, objetivos, usuarios, alcance del MVP, requisitos funcionales y no funcionales, métricas de éxito y fuera de alcance. Es la fuente de las historias de usuario de la sección 5. | — |
+| `docs/guides/` | Manuales paso a paso para configurar, desplegar y operar los servicios que necesita la aplicación (ver tabla siguiente). | — |
+
+**Guías operativas (`docs/guides/`).** Están numeradas en el orden en que se ejecutan para preparar un entorno nuevo.
+
+| Guía | Contenido |
+|---|---|
+| `01-entorno-local.md` | Requisitos (.NET 11 SDK, Azure CLI, Docker), `az login` para `DefaultAzureCredential`, secretos de usuario, base de datos de desarrollo, migraciones y ejecución local. |
+| `02-registro-aplicacion-entra-id.md` | App registration single tenant, URI de redirección, App Role `Lider` asignado al grupo de líderes, permiso delegado `User.ReadBasic.All` con consentimiento y credencial federada con la identidad administrada. |
+| `03-azure-sql.md` | Servidor con autenticación solo Entra y TLS 1.2, base de datos con oferta gratuita y auto-pausa, usuarios contenidos de la identidad de runtime (`db_datareader`, `db_datawriter`) y de CI (`db_ddladmin`). |
+| `04-foundry-agente.md` | Proyecto de Foundry, despliegue del modelo, creación del agente con sus instrucciones y búsqueda web, rol Foundry User y alertas de costo de tokens. |
+| `05-container-apps.md` | Identidad administrada, entorno de Container Apps, ingress, revisión única, sticky sessions, `minReplicas: 0`, `maxReplicas: 1`, variables de entorno, sondas de salud y Log Analytics. |
+| `06-github-actions-ghcr.md` | Federación OIDC entre GitHub y Azure, variables y secretos del repositorio, permisos del paquete en ghcr.io y ejecución del bundle de migraciones. |
+| `07-rotacion-pat-ghcr.md` | Emisión, almacenamiento en Key Vault, rotación y alerta de expiración del PAT `read:packages` (solo si el paquete es privado). |
+| `08-integracion-power-automate.md` | Contratos versionados de `IniciativaPasoAEnSeleccion` y `PostulacionRegistrada`, idempotencia y pasos para activar el publicador HTTP y los flujos. |
+| `09-operacion-y-monitoreo.md` | Consulta de logs, consumo de vCore-s de SQL y tokens de Foundry, arranque en frío, verificación tras un despliegue y reversión al SHA anterior. |
+
+Principios de la estructura:
+
+- **Regla de dependencias verificable:** Web → Application → Domain, e Infrastructure → Application y Domain. `Semillero.Architecture.Tests` lo comprueba en cada ejecución de CI.
+- **Sin secretos en el repositorio:** la aplicación usa identidad administrada y credenciales federadas. `appsettings.json` solo contiene identificadores públicos (tenant, client id, endpoints), y `.dockerignore` excluye la configuración local.
+- **Configuración como código:** la infraestructura (`infra/`), las instrucciones del agente y los pipelines viven versionados junto al código. Las guías cubren los pasos que no se automatizan, como el consentimiento de administrador en Entra.
 
 ### **2.4. Infraestructura y despliegue**
 
@@ -301,7 +439,7 @@ flowchart LR
    Authentication=Active Directory Managed Identity;User Id=<client-id>;Encrypt=True;
    ```
 
-5. **Mínimo privilegio en Microsoft Graph.** Para elegir miembros de equipo se usa el permiso delegado `User.ReadBasic.All`, que solo expone datos básicos del perfil. Solo se buscan miembros del tenant (`userType eq 'Member'`) y solo se persisten el ObjectId y el nombre visible. Los permisos de aplicación (app-only) se descartaron por ser excesivos.
+5. **Mínimo privilegio en Microsoft Graph.** Para agregar personas a una postulación se usa el permiso delegado `User.ReadBasic.All`, que solo expone datos básicos del perfil. Solo se buscan miembros del tenant (`userType eq 'Member'`) y solo se persisten el ObjectId y el nombre visible. Los permisos de aplicación (app-only) se descartaron por ser excesivos.
 
 6. **Protección del asistente de IA** ([ADR-0006](docs/adr/adr-0006-asistente-ia-foundry-agent-framework.md)):
    - Solo los líderes acceden al asistente.
@@ -340,7 +478,7 @@ erDiagram
     Iniciativa ||--|{ EntregableIniciativa : "espera (1..n)"
     Iniciativa ||--o{ FuenteConsulta : "cita (0..n)"
     Iniciativa ||--o{ Postulacion : "recibe (0..n)"
-    Postulacion ||--|{ MiembroPostulacion : "incluye (1..3)"
+    Postulacion ||--|{ MiembroPostulacion : "incluye (1..N configurable)"
     Iniciativa ||--o| ResultadoIniciativa : "documenta (0..1)"
     Iniciativa ||--|{ CambioEstadoIniciativa : "registra (1..n)"
 
@@ -386,7 +524,6 @@ erDiagram
     Postulacion {
         int Id PK "IDENTITY"
         int IniciativaId FK "NOT NULL, IX con Estado"
-        nvarchar(10) Modalidad "NOT NULL, CHECK Individual, Equipo"
         nvarchar(1000) Motivacion "NOT NULL"
         nvarchar(20) Estado "NOT NULL, CHECK PorRevisar, Aprobada, Rechazada"
         uniqueidentifier SolicitanteObjectId "NOT NULL, ObjectId de Entra"
@@ -440,8 +577,8 @@ erDiagram
 
 - **Sin tabla de usuarios.** Las personas se identifican por su ObjectId de Entra y se guarda su nombre visible como dato de referencia; el rol `Lider` vive en el token, no en la base de datos ([ADR-0003](docs/adr/adr-0003-autenticacion-entra-id-roles.md)).
 - **Contenido de la iniciativa normalizado.** Objetivos, entregables y fuentes son tablas hijas ordenadas, lo que permite validar "al menos un objetivo y un entregable" y la URL de cada fuente por separado (HU-01).
-- **Asignación sin clave circular.** La persona o equipo asignado es la postulación en estado `Aprobada`; un índice único filtrado sobre `Postulacion(IniciativaId) WHERE Estado = 'Aprobada'` garantiza una sola por iniciativa. El plazo (`FechaEstimadaEntrega`) se guarda en la iniciativa.
-- **El equipo es la postulación.** Un equipo solo existe en el contexto de una postulación, así que sus miembros se modelan en `MiembroPostulacion` (1 en modalidad Individual, 2 a 3 en Equipo) sin una tabla `Equipo` independiente; en Domain puede representarse como objeto de valor.
+- **Asignación sin clave circular.** Las personas asignadas son los miembros de la postulación en estado `Aprobada`; un índice único filtrado sobre `Postulacion(IniciativaId) WHERE Estado = 'Aprobada'` garantiza una sola por iniciativa. El plazo (`FechaEstimadaEntrega`) se guarda en la iniciativa.
+- **Sin concepto de equipo.** Una postulación es la lista de personas del directorio de Entra que se postulan juntas; no hay equipos que se creen o mantengan. Sus miembros se modelan en `MiembroPostulacion`, de 1 hasta el máximo configurable `Postulaciones:MaximoMiembros`, con el solicitante siempre incluido. Que sea individual o grupal se deriva del número de miembros, por lo que no se guarda una modalidad.
 - **Reglas entre filas en el dominio.** Que una persona no figure en dos postulaciones `PorRevisar` de la misma iniciativa y que la iniciativa siga `EnSeleccion` al confirmar (HU-02) se validan en Domain/Application; el `RowVersion` de `Iniciativa`, que se actualiza al registrar cada postulación, detecta cambios concurrentes.
 - **Trazabilidad e histórico.** `CambioEstadoIniciativa` registra quién movió cada iniciativa en el ciclo Pendiente → En selección → En curso → Finalizada, y `ResultadoIniciativa` alimenta el histórico consultable de iniciativas finalizadas.
 - **Tabla técnica.** `OutboxMessage` guarda los eventos `IniciativaPasoAEnSeleccion` y `PostulacionRegistrada` en la misma transacción, sin claves foráneas para mantener contratos independientes del esquema ([ADR-0007](docs/adr/adr-0007-integracion-power-automate-outbox.md)).
@@ -451,6 +588,190 @@ erDiagram
 ### **3.2. Descripción de entidades principales:**
 
 > Recuerda incluir el máximo detalle de cada entidad, como el nombre y tipo de cada atributo, descripción breve si procede, claves primarias y foráneas, relaciones y tipo de relación, restricciones (unique, not null…), etc.
+
+Las entidades se describen tal como quedan en Azure SQL y en el diagrama de la sección 3.1. Convenciones comunes:
+
+- **Fechas:** `datetime2` en UTC; `date` solo para el plazo, que no tiene hora.
+- **Personas:** se identifican con el ObjectId de Entra (`uniqueidentifier`) más una copia del nombre visible, sin tabla de usuarios ([ADR-0003](docs/adr/adr-0003-autenticacion-entra-id-roles.md)).
+- **Enumeraciones:** se guardan como texto (`nvarchar`) con restricción `CHECK` para que los datos sean legibles en consultas y en los eventos del Outbox.
+- **Concurrencia:** `rowversion` como token de concurrencia optimista de EF Core en las entidades que editan varias personas.
+
+| Entidad | Propósito | Historia |
+|---|---|---|
+| `Iniciativa` | Tema de investigación con su ciclo de vida y su plazo. Raíz del agregado. | HU-01, HU-03 |
+| `ObjetivoIniciativa` | Objetivos ordenados de una iniciativa. | HU-01 |
+| `EntregableIniciativa` | Entregables esperados, ordenados. | HU-01 |
+| `FuenteConsulta` | Fuentes citadas por el asistente o el líder. | HU-01 |
+| `Postulacion` | Solicitud de una o varias personas para participar juntas en una iniciativa. Raíz de su propio agregado. | HU-02 |
+| `MiembroPostulacion` | Personas que integran una postulación. | HU-02 |
+| `ResultadoIniciativa` | Resultados documentados al finalizar; alimenta el histórico. | 1.2 |
+| `CambioEstadoIniciativa` | Bitácora de transiciones de estado. | HU-03, 1.2 |
+| `OutboxMessage` | Eventos de integración pendientes de publicar. | ADR-0007 |
+
+#### `Iniciativa`
+
+Tema propuesto por un líder. Se crea en estado `Pendiente` y avanza en una sola dirección: `Pendiente` → `EnSeleccion` → `EnCurso` → `Finalizada`.
+
+| Atributo | Tipo | Nulo | Clave | Descripción y restricciones |
+|---|---|---|---|---|
+| `Id` | `int` | No | PK | `IDENTITY`. |
+| `Codigo` | `nvarchar(12)` | No | UK | Código legible `SEM-NNN`, generado con la secuencia `SeqCodigoIniciativa` y rellenado con ceros a tres dígitos. Inmutable. |
+| `Titulo` | `nvarchar(150)` | No | | Máximo 150 caracteres (HU-01). |
+| `Descripcion` | `nvarchar(max)` | No | | Texto del borrador revisado por el líder. |
+| `Estado` | `nvarchar(20)` | No | | `CHECK (Estado IN ('Pendiente','EnSeleccion','EnCurso','Finalizada'))`. `DEFAULT 'Pendiente'`. |
+| `AutorObjectId` | `uniqueidentifier` | No | | ObjectId de Entra del líder que la registró. |
+| `AutorNombre` | `nvarchar(256)` | No | | Nombre visible del autor al registrar. |
+| `FechaRegistro` | `datetime2` | No | | Momento del registro. |
+| `FechaActualizacion` | `datetime2` | No | | Última modificación de la iniciativa o de sus postulaciones; ordena el panel (HU-03). |
+| `FechaPublicacion` | `datetime2` | Sí | | Momento del paso a `EnSeleccion`. |
+| `FechaAsignacion` | `datetime2` | Sí | | Momento del paso a `EnCurso`. |
+| `FechaEstimadaEntrega` | `date` | Sí | | Plazo fijado por el líder al asignar. |
+| `FechaFinalizacion` | `datetime2` | Sí | | Momento del paso a `Finalizada`. |
+| `RowVersion` | `rowversion` | No | | Concurrencia optimista. Se actualiza también al registrar una postulación para serializar las validaciones de HU-02. |
+
+Restricciones adicionales:
+
+- `CHECK` de coherencia entre estado y fechas: `FechaPublicacion` es obligatoria desde `EnSeleccion`; `FechaAsignacion` y `FechaEstimadaEntrega`, desde `EnCurso`; `FechaFinalizacion`, solo en `Finalizada`.
+- Índice `IX_Iniciativa_Estado_FechaActualizacion (Estado, FechaActualizacion DESC)` para el panel por estado y sus contadores.
+- No se eliminan físicamente: el ciclo de vida y el histórico dependen de ellas.
+
+#### `ObjetivoIniciativa`
+
+| Atributo | Tipo | Nulo | Clave | Descripción y restricciones |
+|---|---|---|---|---|
+| `Id` | `int` | No | PK | `IDENTITY`. |
+| `IniciativaId` | `int` | No | FK | → `Iniciativa.Id`, `ON DELETE CASCADE`. |
+| `Orden` | `tinyint` | No | UK compuesta | Posición en la lista; `UNIQUE (IniciativaId, Orden)`. |
+| `Texto` | `nvarchar(500)` | No | | Enunciado del objetivo. |
+
+Relación: `Iniciativa` 1 — 1..n `ObjetivoIniciativa`. El mínimo de uno se valida en Domain al registrar o editar (HU-01).
+
+#### `EntregableIniciativa`
+
+| Atributo | Tipo | Nulo | Clave | Descripción y restricciones |
+|---|---|---|---|---|
+| `Id` | `int` | No | PK | `IDENTITY`. |
+| `IniciativaId` | `int` | No | FK | → `Iniciativa.Id`, `ON DELETE CASCADE`. |
+| `Orden` | `tinyint` | No | UK compuesta | `UNIQUE (IniciativaId, Orden)`. |
+| `Descripcion` | `nvarchar(500)` | No | | Resultado tangible esperado. |
+
+Relación: `Iniciativa` 1 — 1..n `EntregableIniciativa`. El mínimo de uno se valida en Domain (HU-01).
+
+#### `FuenteConsulta`
+
+| Atributo | Tipo | Nulo | Clave | Descripción y restricciones |
+|---|---|---|---|---|
+| `Id` | `int` | No | PK | `IDENTITY`. |
+| `IniciativaId` | `int` | No | FK | → `Iniciativa.Id`, `ON DELETE CASCADE`. |
+| `Orden` | `tinyint` | No | UK compuesta | `UNIQUE (IniciativaId, Orden)`. |
+| `Titulo` | `nvarchar(300)` | Sí | | Nombre descriptivo de la fuente. |
+| `Url` | `nvarchar(2048)` | No | | `CHECK (Url LIKE 'http://%' OR Url LIKE 'https://%')`; Application valida además que sea una URI absoluta bien formada. |
+
+Relación: `Iniciativa` 1 — 0..n `FuenteConsulta`.
+
+#### `Postulacion`
+
+Solicitud para participar en una iniciativa `EnSeleccion`. Se crea en `PorRevisar` y un líder la cambia a `Aprobada` o `Rechazada`; ambos estados son finales.
+
+| Atributo | Tipo | Nulo | Clave | Descripción y restricciones |
+|---|---|---|---|---|
+| `Id` | `int` | No | PK | `IDENTITY`. |
+| `IniciativaId` | `int` | No | FK | → `Iniciativa.Id`, `ON DELETE NO ACTION`. |
+| `Motivacion` | `nvarchar(1000)` | No | | Máximo 1 000 caracteres (HU-02). |
+| `Estado` | `nvarchar(20)` | No | | `CHECK (Estado IN ('PorRevisar','Aprobada','Rechazada'))`. `DEFAULT 'PorRevisar'`. |
+| `SolicitanteObjectId` | `uniqueidentifier` | No | | ObjectId de Entra de quien postula. |
+| `SolicitanteNombre` | `nvarchar(256)` | No | | Nombre visible de quien postula. |
+| `FechaPostulacion` | `datetime2` | No | | Momento del registro. |
+| `RevisadaPorObjectId` | `uniqueidentifier` | Sí | | Líder que aprobó o rechazó. |
+| `FechaRevision` | `datetime2` | Sí | | Momento de la revisión. |
+| `ComentarioRevision` | `nvarchar(500)` | Sí | | Comentario opcional del líder. |
+| `RowVersion` | `rowversion` | No | | Concurrencia optimista entre líderes. |
+
+Restricciones adicionales:
+
+- `CHECK` de revisión: `RevisadaPorObjectId` y `FechaRevision` son nulos si y solo si `Estado = 'PorRevisar'`.
+- Índice `IX_Postulacion_IniciativaId_Estado (IniciativaId, Estado)` para contar postulaciones en el panel y listarlas en la revisión.
+- Índice único filtrado `UX_Postulacion_Aprobada (IniciativaId) WHERE Estado = 'Aprobada'`: como máximo una postulación aprobada por iniciativa. Esa postulación identifica a las personas asignadas.
+
+Relación: `Iniciativa` 1 — 0..n `Postulacion`.
+
+#### `MiembroPostulacion`
+
+| Atributo | Tipo | Nulo | Clave | Descripción y restricciones |
+|---|---|---|---|---|
+| `PostulacionId` | `int` | No | PK, FK | → `Postulacion.Id`, `ON DELETE CASCADE`. |
+| `MiembroObjectId` | `uniqueidentifier` | No | PK | ObjectId de Entra del miembro; la PK compuesta impide repetir a una persona en la misma postulación. |
+| `NombreVisible` | `nvarchar(256)` | No | | Obtenido de Microsoft Graph al seleccionar a la persona. |
+| `EsSolicitante` | `bit` | No | | `1` solo para quien postula. |
+
+Restricciones adicionales:
+
+- Índice único filtrado `UX_MiembroPostulacion_Solicitante (PostulacionId) WHERE EsSolicitante = 1`: como máximo un solicitante por postulación; Domain garantiza que exista exactamente uno.
+- Índice `IX_MiembroPostulacion_MiembroObjectId (MiembroObjectId)` para validar que la persona no figure en otra postulación `PorRevisar` de la misma iniciativa.
+
+Relación: `Postulacion` 1 — 1..N `MiembroPostulacion`, donde N es el máximo configurable `Postulaciones:MaximoMiembros` (3 por defecto). Al ser un parámetro de la aplicación, el límite se valida en Domain y no con una restricción de la base de datos.
+
+#### `ResultadoIniciativa`
+
+| Atributo | Tipo | Nulo | Clave | Descripción y restricciones |
+|---|---|---|---|---|
+| `IniciativaId` | `int` | No | PK, FK | → `Iniciativa.Id`, `ON DELETE NO ACTION`. La PK compartida asegura un único resultado por iniciativa. |
+| `Resumen` | `nvarchar(max)` | No | | Hallazgos y conclusiones. |
+| `RecomendacionAdopcion` | `nvarchar(max)` | Sí | | Orientación para equipos que valoren adoptar el resultado. |
+| `UrlEvidencias` | `nvarchar(2048)` | Sí | | Repositorio o documento con las evidencias; mismo `CHECK` http o https que `FuenteConsulta.Url`. |
+| `RegistradoPorObjectId` | `uniqueidentifier` | No | | Líder que documentó el resultado. |
+| `FechaRegistro` | `datetime2` | No | | Momento del registro. |
+
+Relación: `Iniciativa` 1 — 0..1 `ResultadoIniciativa`. Solo se registra al pasar la iniciativa a `Finalizada`.
+
+#### `CambioEstadoIniciativa`
+
+Bitácora de solo inserción; no se actualiza ni se elimina.
+
+| Atributo | Tipo | Nulo | Clave | Descripción y restricciones |
+|---|---|---|---|---|
+| `Id` | `bigint` | No | PK | `IDENTITY`. |
+| `IniciativaId` | `int` | No | FK | → `Iniciativa.Id`, `ON DELETE NO ACTION`. |
+| `EstadoAnterior` | `nvarchar(20)` | Sí | | Nulo en el registro inicial (creación en `Pendiente`); mismo `CHECK` de valores que `Iniciativa.Estado`. |
+| `EstadoNuevo` | `nvarchar(20)` | No | | Mismo `CHECK` de valores que `Iniciativa.Estado`. |
+| `RealizadoPorObjectId` | `uniqueidentifier` | No | | Líder que hizo el cambio. |
+| `RealizadoPorNombre` | `nvarchar(256)` | No | | Nombre visible del líder. |
+| `Fecha` | `datetime2` | No | | Momento del cambio. |
+
+Restricción adicional: índice `IX_CambioEstadoIniciativa_IniciativaId_Fecha (IniciativaId, Fecha)` para mostrar la línea de tiempo de cada iniciativa.
+
+Relación: `Iniciativa` 1 — 1..n `CambioEstadoIniciativa`.
+
+#### `OutboxMessage`
+
+Tabla técnica sin claves foráneas. Se escribe en la misma transacción que el cambio de negocio y la lee el publicador en segundo plano ([ADR-0007](docs/adr/adr-0007-integracion-power-automate-outbox.md)).
+
+| Atributo | Tipo | Nulo | Clave | Descripción y restricciones |
+|---|---|---|---|---|
+| `Id` | `uniqueidentifier` | No | PK | Identificador del evento; los consumidores lo usan para la idempotencia. |
+| `Tipo` | `nvarchar(200)` | No | | `IniciativaPasoAEnSeleccion` o `PostulacionRegistrada`. |
+| `VersionContrato` | `int` | No | | Versión del contrato del evento. |
+| `Payload` | `nvarchar(max)` | No | | JSON del evento; `CHECK (ISJSON(Payload) = 1)`. |
+| `FechaCreacion` | `datetime2` | No | | Momento en que ocurrió el evento. |
+| `FechaProcesamiento` | `datetime2` | Sí | | Nulo mientras está pendiente de publicar. |
+| `Intentos` | `int` | No | | `DEFAULT 0`; número de intentos de publicación. |
+| `UltimoError` | `nvarchar(2000)` | Sí | | Último error de publicación, para diagnóstico. |
+
+Restricción adicional: índice filtrado `IX_OutboxMessage_Pendientes (FechaCreacion) WHERE FechaProcesamiento IS NULL`, para que el publicador lea los pendientes en orden sin recorrer el histórico.
+
+#### Reglas que se validan fuera de la base de datos
+
+Algunas reglas abarcan varias filas o agregados y no se pueden expresar con restricciones declarativas sin triggers. Se validan en Domain y Application, dentro de la transacción del caso de uso:
+
+| Regla | Origen | Mecanismo |
+|---|---|---|
+| Al menos un objetivo y un entregable por iniciativa. | HU-01 | Invariante del agregado `Iniciativa`. |
+| Transiciones de estado válidas y solo hacia adelante. | HU-03, 1.2 | Métodos del agregado `Iniciativa`; cada transición agrega un `CambioEstadoIniciativa`. |
+| Solo se postula a iniciativas `EnSeleccion`. | HU-02 | Caso de uso de postulación con el `RowVersion` de la iniciativa. |
+| Una persona no figura en dos postulaciones `PorRevisar` de la misma iniciativa. | HU-02 | Consulta sobre `MiembroPostulacion` y `Postulacion`, serializada con el `RowVersion` de la iniciativa. |
+| Entre 1 y `Postulaciones:MaximoMiembros` miembros, sin repetir personas y con el solicitante incluido como único `EsSolicitante`. | HU-02 | Invariante del agregado `Postulacion`; Application le pasa el máximo leído de la configuración. |
+| Aprobar una postulación pasa la iniciativa a `EnCurso` y exige `FechaEstimadaEntrega`. Se propone rechazar en la misma operación las demás postulaciones `PorRevisar`. | 1.2 | Caso de uso de asignación en una sola transacción. |
+| Solo el rol `Lider` registra, edita, cambia estados y revisa postulaciones. | ADR-0003 | Autorización en Application, no en la base de datos. |
 
 ---
 
@@ -569,19 +890,18 @@ Escenario: Un colaborador intenta registrar una iniciativa
 **HU-02 · Postular a uno o más miembros a una iniciativa** · Prioridad: Must · Rol: Colaborador (cualquier persona autenticada)
 
 > **Como** colaborador de la organización,
-> **quiero** postularme a una iniciativa de forma individual o junto con otros compañeros,
+> **quiero** postularme a una iniciativa por mi cuenta o junto con otras personas de la organización,
 > **para** participar en temas de investigación que me interesan.
 
 *Reglas de negocio*
 
 - Solo se aceptan postulaciones a iniciativas en estado **En selección**.
-- La persona que postula siempre forma parte de la postulación.
-- Modalidades:
-  - **Individual:** un solo miembro, quien postula.
-  - **En equipo:** de 2 a 3 miembros en total, incluida quien postula.
-- Los compañeros se eligen con un buscador de personas sobre Microsoft Graph (permiso delegado `User.ReadBasic.All`). Solo aparecen cuentas miembro del tenant, no invitados. De cada miembro se guardan únicamente su ObjectId y su nombre visible ([ADR-0003](docs/adr/adr-0003-autenticacion-entra-id-roles.md)).
+- No existe el concepto de equipo como entidad que se crea o mantiene: una postulación es simplemente la lista de personas que se postulan juntas.
+- La persona que postula se incluye automáticamente como primer miembro y no puede quitarse.
+- Opcionalmente agrega a otras personas, una por una, con un buscador sobre el directorio de Entra ID mediante Microsoft Graph (permiso delegado `User.ReadBasic.All`). Solo aparecen cuentas miembro del tenant, no invitados. De cada miembro se guardan únicamente su ObjectId y su nombre visible ([ADR-0003](docs/adr/adr-0003-autenticacion-entra-id-roles.md)).
+- El número de miembros va de 1 hasta un máximo configurable de la aplicación (`Postulaciones:MaximoMiembros`, 3 por defecto). Con un solo miembro la postulación es individual; con más, es grupal. No hay que elegir una modalidad.
 - La motivación es obligatoria (máx. 1 000 caracteres).
-- Una persona no puede figurar en más de una postulación **Por revisar** de la misma iniciativa, ni como solicitante ni como miembro de un equipo.
+- Una persona no puede figurar en más de una postulación **Por revisar** de la misma iniciativa, ni como solicitante ni como miembro agregado.
 - La postulación se crea en estado **Por revisar**, con fecha y solicitante. Su registro genera el evento `PostulacionRegistrada` en el Outbox, en la misma transacción. Con ese evento, un flujo de Power Automate futuro notificará a los líderes y enviará la confirmación a los miembros ([ADR-0007](docs/adr/adr-0007-integracion-power-automate-outbox.md)).
 
 *Criterios de aceptación*
@@ -590,33 +910,35 @@ Escenario: Un colaborador intenta registrar una iniciativa
 Escenario: Postulación individual
   Dado que soy un usuario autenticado
   Y consulto el detalle de una iniciativa en estado "En selección"
-  Cuando selecciono "Quiero participar", elijo la modalidad "Individual", escribo mi motivación y confirmo
+  Cuando selecciono "Quiero participar", escribo mi motivación sin agregar a otras personas y confirmo
   Entonces se registra una postulación "Por revisar" con mi usuario como único miembro
   Y veo un mensaje de confirmación
   Y el contador de postulaciones de la iniciativa aumenta en uno
 
-Escenario: Postulación en equipo
+Escenario: Postulación con otras personas
   Dado que estoy postulando a una iniciativa en estado "En selección"
-  Y elegí la modalidad "En equipo"
-  Cuando busco y agrego a uno o dos compañeros, escribo la motivación y confirmo
-  Entonces se registra una postulación "Por revisar" cuyos miembros somos yo y los compañeros seleccionados
+  Y figuro automáticamente como primer miembro
+  Cuando busco y agrego a una o más personas, escribo la motivación y confirmo
+  Entonces se registra una postulación "Por revisar" cuyos miembros somos yo y las personas seleccionadas
   Y se guarda el ObjectId y el nombre visible de cada miembro
 
-Escenario: Búsqueda de compañeros en el directorio
-  Dado que estoy agregando miembros a una postulación en equipo
+Escenario: Búsqueda de personas en el directorio
+  Dado que estoy agregando miembros a una postulación
   Cuando escribo al menos 2 caracteres del nombre o el correo de una persona
   Entonces veo sugerencias con el nombre y el correo de personas miembro de la organización
   Y no aparecen cuentas de invitados ni personas que ya agregué
 
-Escenario: Límite de miembros del equipo
-  Dado que mi equipo ya tiene 3 miembros, incluido yo
-  Cuando intento agregar otro compañero
-  Entonces el buscador queda deshabilitado y se indica que el máximo es de 3 miembros
+Escenario: Quitar a una persona agregada
+  Dado que agregué a una persona a la postulación
+  Cuando la quito antes de confirmar
+  Entonces deja de figurar como miembro
+  Y yo sigo figurando como miembro sin opción de quitarme
 
-Escenario: Equipo sin compañeros
-  Dado que elegí la modalidad "En equipo" y no agregué a ningún compañero
-  Cuando intento confirmar la postulación
-  Entonces la postulación no se registra y se me pide agregar al menos un compañero o cambiar a "Individual"
+Escenario: Límite de miembros
+  Dado que el máximo configurado es N miembros
+  Y la postulación ya tiene N miembros, incluido yo
+  Cuando intento agregar a otra persona
+  Entonces el buscador queda deshabilitado y se indica que el máximo es de N miembros
 
 Escenario: Motivación faltante
   Dado que no escribí la motivación
@@ -624,8 +946,8 @@ Escenario: Motivación faltante
   Entonces la postulación no se registra y se señala el campo obligatorio
 
 Escenario: Persona con una postulación activa en la misma iniciativa
-  Dado que un compañero ya figura en una postulación "Por revisar" de esta iniciativa
-  Cuando intento confirmar una postulación que lo incluye
+  Dado que una persona ya figura en una postulación "Por revisar" de esta iniciativa
+  Cuando intento confirmar una postulación que la incluye
   Entonces la postulación no se registra
   Y se indica qué persona ya está postulada
 
@@ -643,9 +965,9 @@ Escenario: La iniciativa cambia de estado mientras postulo
 
 Escenario: Directorio no disponible
   Dado que Microsoft Graph no responde
-  Cuando busco compañeros para mi equipo
+  Cuando busco personas para agregar a la postulación
   Entonces veo un aviso de que la búsqueda no está disponible por el momento
-  Y puedo reintentar o postularme de forma individual
+  Y puedo reintentar o confirmar la postulación solo conmigo
 
 Escenario: Registro del evento de integración
   Dado que una postulación se registró correctamente
@@ -670,7 +992,7 @@ Escenario: Registro del evento de integración
 - Datos de cada tarjeta:
   - Siempre: código, título, resumen de la descripción y estado.
   - **En selección:** número de postulaciones.
-  - **En curso:** persona o equipo asignado y fecha estimada de entrega.
+  - **En curso:** personas asignadas (miembros de la postulación aprobada) y fecha estimada de entrega.
   - **Finalizada:** fecha de finalización y acceso a los resultados.
 - El detalle de las postulaciones (miembros y motivación) solo lo ven los líderes; los colaboradores ven únicamente cuántas hay.
 - El orden predeterminado es por fecha de actualización, de la más reciente a la más antigua.
@@ -704,7 +1026,7 @@ Escenario: Información de cada tarjeta según su estado
   Dado que el panel muestra iniciativas
   Entonces cada tarjeta muestra código, título, resumen y la etiqueta de color de su estado
   Y las "En selección" muestran el número de postulaciones
-  Y las "En curso" muestran la persona o equipo asignado y la fecha estimada de entrega
+  Y las "En curso" muestran las personas asignadas y la fecha estimada de entrega
   Y las "Finalizada" muestran la fecha de finalización y el acceso a sus resultados
 
 Escenario: Consultar el detalle de una iniciativa

@@ -158,6 +158,10 @@ Ahora, con la información recopilada hasta este momento completa las secciones 
 - Modelo: Opus 5.5 High
 - Contexto avanzado: copilot-instructions.md
 
+```
+considerando la arquitectura, diseño, capas definidas, genera la posible estructura de ficheros del repositorio, también considera que en "docs" se deben almacenar además de adrs, también el prd (product requirement document), un directorio "guides" con guías operativas y manuales de configuración y despliegue de servicios requeridos por la aplicación
+```
+
 **Prompt 2:**
 - Herramienta: GitHub Copilot
 - Modelo: Opus 5.5 High
@@ -230,6 +234,15 @@ Ahora, con la información recopilada hasta este momento completa las secciones 
 
 ```
 considerando las historias de usuario descritas en el readme del repositorio elabora una propuesta del modelo de datos de la aplicación y genera un diagrama en la sección 3.1 del readme.md
+```
+
+**Prompt 2:**
+- Herramienta: GitHub Copilot
+- Modelo: Opus 5.5 High
+- Contexto avanzado: copilot-instructions.md
+
+```
+completa la sección 3.2 del readme, considerando el modelo definido en 3.1 y las recomendaciones que describe 3.2
 ```
 
 ---
